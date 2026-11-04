@@ -1,0 +1,45 @@
+// Data model for the UzSU Germany welcome bot.
+//
+// - Member: one row per person who joined the group. Holds the welcome
+//   message, the optional reminder (due time, claim, message) and the
+//   done and left times that drive every later step.
+// - ScheduledDeletion: a message of the group that is to be deleted at a
+//   given time (the thanks line 48 hours after Done, a welcome-back line
+//   after 10 minutes). The minute sweep reads this table, so a restart
+//   loses nothing.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  userId            BigInt    @id @map("user_id")
+  firstName         String    @map("first_name") @db.VarChar(256)
+  username          String?   @db.VarChar(64)
+  joinedAt          DateTime  @map("joined_at") @db.Timestamptz(3)
+  welcomeMessageId  Int       @map("welcome_message_id")
+  // Null when reminders are off for this join.
+  reminderDueAt     DateTime? @map("reminder_due_at") @db.Timestamptz(3)
+  // Set before the reminder is sent, so a reminder is never sent twice for one join.
+  reminderClaimedAt DateTime? @map("reminder_claimed_at") @db.Timestamptz(3)
+  reminderMessageId Int?      @map("reminder_message_id")
+  doneAt            DateTime? @map("done_at") @db.Timestamptz(3)
+  leftAt            DateTime? @map("left_at") @db.Timestamptz(3)
+
+  @@index([reminderDueAt])
+  @@map("members")
+}
+
+model ScheduledDeletion {
+  // The bot works in one group, so the message id alone identifies the message.
+  messageId Int      @id @map("message_id")
+  deleteAt  DateTime @map("delete_at") @db.Timestamptz(3)
+
+  @@index([deleteAt])
+  @@map("scheduled_deletions")
+}
