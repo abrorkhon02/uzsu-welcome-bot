@@ -5,11 +5,16 @@ import * as copy from '../copy';
 import { KeyedLock } from '../keyedLock';
 import { logError, type Logger } from '../logger';
 import type { Store } from '../store/types';
+import { escapeHtml, type Pick } from '../text';
 
 /** The thanks line is deleted this long after the Done press. */
 export const THANKS_LIFETIME_MS = 48 * 60 * 60 * 1000;
 /** The welcome-back line is deleted this long after it was posted. */
 export const WELCOME_BACK_LIFETIME_MS = 10 * 60 * 1000;
+/** The goodbye line is deleted this long after it was posted. */
+export const GOODBYE_LIFETIME_MS = 10 * 60 * 1000;
+/** A second departure signal for Wachter within this time counts as the same event. */
+export const FAREWELL_DEDUPE_MS = 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 export const DONE_PREFIX = 'done:';
@@ -22,6 +27,10 @@ export interface WelcomeOptions {
   groupChatId: number;
   /** 0 means no reminder. */
   reminderHours: number;
+  /** Chooses among text variants. */
+  pick: Pick;
+  /** Telegram user id of the old Wachter bot; its departure gets a farewell line. Unset: none. */
+  wachterUserId?: number;
 }
 
 export type PressResult = 'done' | 'already_done' | 'not_new_member' | 'stale';
@@ -44,6 +53,7 @@ function isTransient(error: unknown): boolean {
 /** Joins, leaves, the Done button and the minute sweep. Work for one person never overlaps. */
 export class WelcomeService {
   private readonly lock = new KeyedLock();
+  private lastFarewellAt: number | null = null;
 
   constructor(private readonly options: WelcomeOptions) {}
 
@@ -67,7 +77,7 @@ export class WelcomeService {
       const now = clock();
 
       if (existing?.doneAt) {
-        const sent = await this.api.sendMessage(groupChatId, copy.welcomeBack(copy.mention(person)));
+        const sent = await this.api.sendMessage(groupChatId, this.options.pick(copy.welcomeBack)(copy.mention(person)));
         await this.store.scheduleDeletion(sent.message_id, new Date(now.getTime() + WELCOME_BACK_LIFETIME_MS));
         await this.store.saveRejoin(user.id, user.first_name, username);
         logger.info({ event: 'member_rejoined' }, 'member rejoined');
@@ -78,7 +88,7 @@ export class WelcomeService {
         await this.deleteMessage(existing.welcomeMessageId);
         await this.deleteMessage(existing.reminderMessageId);
       }
-      const sent = await this.api.sendMessage(groupChatId, copy.welcome(copy.mention(person)), {
+      const sent = await this.api.sendMessage(groupChatId, copy.welcome(copy.mention(person), this.options.pick), {
         reply_markup: doneKeyboard(user.id),
       });
       const { reminderHours } = this.options;
@@ -92,9 +102,12 @@ export class WelcomeService {
     });
   }
 
-  /** A person left the group or was removed. Before Done, their welcome and reminder are deleted. */
-  leave(user: User): Promise<void> {
-    if (user.is_bot) return Promise.resolve();
+  /**
+   * A person left the group or was removed. Before Done, their welcome and reminder are deleted.
+   * After Done, a member who left on their own (`voluntary`) gets one goodbye line.
+   */
+  leave(user: User, voluntary: boolean): Promise<void> {
+    if (user.is_bot) return this.farewellToWachter(user);
     return this.lock.run(String(user.id), async () => {
       const member = await this.store.findMember(user.id);
       if (!member || member.leftAt !== null) return;
@@ -104,7 +117,40 @@ export class WelcomeService {
         await this.deleteMessage(member.reminderMessageId);
       }
       this.options.logger.info({ event: 'member_left' }, 'member left');
+      if (member.doneAt !== null && voluntary) await this.sayGoodbye(user.first_name);
     });
+  }
+
+  /**
+   * The old Wachter bot left or was removed, by anyone: one farewell line, never deleted. Both departure
+   * signals (chat_member and the service message) arrive for one event, so a second signal within
+   * FAREWELL_DEDUPE_MS is ignored. The timestamp is kept in memory: a restart between two signals of the
+   * same event is practically impossible, and the line is harmless if it ever repeats.
+   */
+  private farewellToWachter(user: User): Promise<void> {
+    const { wachterUserId, clock, groupChatId } = this.options;
+    if (wachterUserId === undefined || user.id !== wachterUserId) return Promise.resolve();
+    return this.lock.run(`bot:${user.id}`, async () => {
+      const now = clock().getTime();
+      if (this.lastFarewellAt !== null && now - this.lastFarewellAt < FAREWELL_DEDUPE_MS) return;
+      this.lastFarewellAt = now;
+      try {
+        await this.api.sendMessage(groupChatId, copy.wachterFarewell);
+      } catch (error) {
+        logError(this.options.logger, error, 'wachter_farewell_failed');
+      }
+    });
+  }
+
+  /** One goodbye with the first name as plain text, deleted after ten minutes. A failure is logged and ignored. */
+  private async sayGoodbye(firstName: string): Promise<void> {
+    try {
+      const text = this.options.pick(copy.goodbye)(escapeHtml(firstName));
+      const sent = await this.api.sendMessage(this.options.groupChatId, text);
+      await this.store.scheduleDeletion(sent.message_id, new Date(this.options.clock().getTime() + GOODBYE_LIFETIME_MS));
+    } catch (error) {
+      logError(this.options.logger, error, 'goodbye_failed');
+    }
   }
 
   /** A press of the Done button of `userId`'s welcome or reminder, by `pressedBy`, on message `messageId`. */
@@ -117,7 +163,9 @@ export class WelcomeService {
       if (member.doneAt !== null) {
         // A button still showing means the thanks edit failed earlier: try it again.
         await this.api
-          .editMessageText(this.options.groupChatId, messageId, copy.thanks(copy.mention(member)), { reply_markup: noButtons })
+          .editMessageText(this.options.groupChatId, messageId, this.options.pick(copy.thanks)(copy.mention(member)), {
+            reply_markup: noButtons,
+          })
           .catch((error: unknown) => {
             if (!(error instanceof GrammyError && /message is not modified/i.test(error.description))) {
               logError(this.options.logger, error, 'thanks_edit_failed');
@@ -128,7 +176,7 @@ export class WelcomeService {
       const now = this.options.clock();
       if (!(await this.store.markDone(userId, now))) return 'already_done';
 
-      const text = copy.thanks(copy.mention(member));
+      const text = this.options.pick(copy.thanks)(copy.mention(member));
       const messages = [member.welcomeMessageId, member.reminderMessageId].filter((id): id is number => id !== null);
       for (const id of messages) {
         try {
@@ -152,7 +200,7 @@ export class WelcomeService {
       await this.lock.run(String(due.userId), async () => {
         if (!(await this.store.claimReminder(due.userId, clock()))) return;
         try {
-          const sent = await this.api.sendMessage(this.options.groupChatId, copy.reminder(copy.mention(due)), {
+          const sent = await this.api.sendMessage(this.options.groupChatId, this.options.pick(copy.reminder)(copy.mention(due)), {
             reply_parameters: { message_id: due.welcomeMessageId, allow_sending_without_reply: true },
             reply_markup: doneKeyboard(due.userId),
           });

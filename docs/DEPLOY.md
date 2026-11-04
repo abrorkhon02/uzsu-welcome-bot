@@ -57,6 +57,7 @@ Set in `.env`:
 - `DATABASE_URL`: `postgresql://welcomebot:<generated password>@127.0.0.1:5432/uzsu_welcome?schema=public`
 - `GROUP_CHAT_ID`: the chat id of the member group (section 5).
 - `REMINDER_HOURS`: optional, default `0` (no reminder, as with Wachter).
+- `WACHTER_USER_ID`: optional, numeric Telegram user id of the old Wachter bot (`615864162`, @wachter_bot). When that account leaves or is removed from the member group, the bot posts one farewell line. Unset or empty: no farewell.
 - `LOG_LEVEL`: `info`.
 
 Never set `DEBUG=grammy*` in this environment: grammY's debug output prints update payloads, which contain identities.

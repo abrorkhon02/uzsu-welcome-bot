@@ -11,7 +11,7 @@ import { privateComposer } from './bot/private';
 import { MAX_RETRY_ATTEMPTS, MAX_RETRY_DELAY_SECONDS, rateLimitRetry } from './bot/rateLimitRetry';
 import { WelcomeService } from './services/welcome';
 import type { Store } from './store/types';
-import { realSleep, type Sleep } from './text';
+import { randomPick, realSleep, type Pick, type Sleep } from './text';
 
 export interface AppOptions {
   token: string;
@@ -30,6 +30,10 @@ export interface AppOptions {
    * sees the final payload. Tests pass the offline Telegram stub here.
    */
   transport?: Transformer;
+  /** Chooses among text variants; tests pass a fixed choice. Default: random. */
+  pick?: Pick;
+  /** Telegram user id of the old Wachter bot; leaving the group earns a farewell line. */
+  wachterUserId?: number;
 }
 
 export interface App {
@@ -62,6 +66,7 @@ export const htmlParseMode: Transformer = (prev, method, payload, signal) => {
 
 export function createApp(options: AppOptions): App {
   const clock = options.clock ?? systemClock;
+  const pick = options.pick ?? randomPick;
   const config: BotConfig<BotContext> = options.botInfo ? { botInfo: options.botInfo } : {};
   const bot = new Bot<BotContext>(options.token, config);
   if (options.transport) bot.api.config.use(options.transport);
@@ -85,12 +90,14 @@ export function createApp(options: AppOptions): App {
     clock,
     groupChatId: options.groupChatId,
     reminderHours: options.reminderHours ?? 0,
+    pick,
+    ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
   });
 
   bot.use(groupGuard(options.logger, options.groupChatId));
   bot.use(joinsComposer(welcome, options.logger, options.groupChatId));
-  bot.use(doneComposer(welcome));
-  bot.use(privateComposer({ store: options.store, logger: options.logger, groupChatId: options.groupChatId }));
+  bot.use(doneComposer(welcome, pick));
+  bot.use(privateComposer({ store: options.store, logger: options.logger, groupChatId: options.groupChatId, pick }));
   // Any other button press, for example one on a very old message.
   bot.on('callback_query', async (ctx) => {
     await ctx.answerCallbackQuery({ text: toast.stale });

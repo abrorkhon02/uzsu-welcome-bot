@@ -379,13 +379,13 @@ export function chatMemberUpdate(
   who: User,
   from: Status,
   to: Status,
-  extra: { viaJoinRequest?: boolean } = {},
+  extra: { viaJoinRequest?: boolean; by?: User } = {},
 ): Update {
   return {
     update_id: updateId++,
     chat_member: {
       chat: { id: chatId, type: 'supergroup', title: 'Some group' },
-      from: who,
+      from: extra.by ?? who,
       date: 0,
       old_chat_member: chatMember(who, from),
       new_chat_member: chatMember(who, to),
@@ -409,14 +409,14 @@ export function newMembersMessage(chatId: number, who: User[]): Update {
 }
 
 /** The service message "X left". */
-export function leftMemberMessage(chatId: number, who: User): Update {
+export function leftMemberMessage(chatId: number, who: User, by: User = who): Update {
   return {
     update_id: updateId++,
     message: {
       message_id: messageId++,
       date: 0,
       chat: { id: chatId, type: 'supergroup', title: 'Some group' },
-      from: who,
+      from: by,
       left_chat_member: who,
     },
   } as unknown as Update;

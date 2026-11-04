@@ -30,8 +30,7 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 
 ### The Done button
 
-- Only the person the welcome is for may press it. Anyone else gets a callback alert:
-  `Nice try. This button has someone else's name on it.`, and nothing changes.
+- Only the person the welcome is for may press it. Anyone else gets a callback alert (one of the variants below), and nothing changes.
 - On the right press: the welcome message is edited in place to the short thanks line, with no
   buttons, and the member row records `done_at`. No new message is posted.
 - A second press after done answers with a short toast and changes nothing.
@@ -44,6 +43,16 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
   setting. When set, a person who has not pressed Done after that many hours gets one reminder, posted
   as a reply to their welcome message, with the same Done button. Done then edits both messages.
   Never more than one reminder per join.
+
+### A person leaves after Done
+
+- A member who had pressed Done and leaves on their own gets one goodbye line (variants below) with
+  their first name as escaped plain text, never an @mention or `tg://user` link. It is deleted 10 minutes
+  later through the deletion schedule, like the welcome back.
+- Voluntary means the actor of the update is the person: for the `chat_member` update,
+  `from.id == new_chat_member.user.id`; for the `left_chat_member` service message,
+  `from.id == left_chat_member.id`. A person removed or banned by someone else gets no message.
+- One leave posts at most one goodbye, even when both signals arrive. A failed send is logged and ignored.
 
 ### A person leaves before Done
 
@@ -60,6 +69,16 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
   status is `member` or `administrator` and whose old status was `left` or `kicked`), it posts the
   arrival line once, in HTML parse mode, with link previews off and a normal notification. A restart
   or a promotion from member to administrator posts nothing. A failed send is logged and ignored.
+
+### The old bot Wachter leaves
+
+- Optional `WACHTER_USER_ID` in `.env` (numeric Telegram user id; unset or empty disables the feature).
+  When a `chat_member` update or a `left_chat_member` service message in the member group shows that
+  user going from inside to `left` or `kicked`, by anyone, the bot posts the farewell line once, with a
+  normal notification. The line is not deleted. Every other bot is still ignored on join and leave.
+- Both signals of one departure produce one post: a second signal for the same user within 60 seconds
+  is ignored. The window is kept in memory; a restart between two signals of one event is practically
+  impossible. A failed send is logged and ignored.
 
 ### Another group or channel
 
@@ -85,10 +104,13 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 
 ## Texts
 
-Welcome, HTML (`{mention}` is the newcomer's mention):
+Where a message has several variants, the bot picks one at random each time. The choice is injectable
+(`pick` in the app options), so tests are deterministic. Tests default to variant 1 of every family.
+
+Welcome, HTML. `{opening}` and `{closing}` are picked independently from the lists below; `{mention}` is the newcomer's mention:
 
 ```
-🕶 {mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪
+{opening}
 
 🇺🇿
 
@@ -128,30 +150,90 @@ Please complete 4 short steps within your first 24 hours:
 
 Questions? 👉 @asiimovA
 
-Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.
+{closing}
 ```
 
-Thanks line after Done: `✅ {mention}, you're on the list. Welcome in. Tea's on the left. 🍵`
+Welcome opening lines:
 
-Welcome back: `👋 {mention}, back already? Don't worry, I remember your face.`
+1. `🕶 {mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`
+2. `🕶 {mention}, name's on the list, do'ppi's on the head. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`
+3. `🚪 {mention}, the door opened. Don't let it go to your head. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`
+4. `🍵 {mention}, fresh face, fresh tea. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`
 
-Reminder: `📋 {mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`
+Welcome closing lines:
 
-Button answers:
+1. `Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.`
+2. `All 4 done? Press <b>Done</b>. I'll know if you're lying. I won't, but still.`
+3. `Finished? Press <b>Done</b> below. The button doesn't bite. I might.`
+4. `Done with all 4? Press <b>Done</b>. I've got nowhere else to be.`
 
-- Someone else presses: `Nice try. This button has someone else's name on it.`
-- Second press: `You're already in. The door doesn't open wider.`
-- Out-of-date button: `This button is out of date.`
+Thanks line after Done (the welcome and the reminder get the same pick):
 
-`/start` and `/help`: `I'm Do'ppi Doorman. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`
+1. `✅ {mention}, you're on the list. Welcome in. Tea's on the left. 🍵`
+2. `✅ {mention}, checked, stamped, approved. Don't make me regret it.`
+3. `✅ {mention}, you're officially in. I'll stop staring now. Mostly.`
+4. `✅ {mention}, all 4 steps? Look at you. Welcome in.`
 
-`/pending`:
+Welcome back:
 
-- Not an administrator: `Staff only. Nice do'ppi though.`
-- Nobody pending: `Nobody's waiting at the door. Suspiciously quiet.`
-- Header: `Not done yet: {count}`; overflow line: `and {count} more`.
+1. `👋 {mention}, back already? Don't worry, I remember your face.`
+2. `👋 {mention}, couldn't stay away, huh. Your spot was still warm.`
+3. `👋 {mention}, look who's back. I never took you off the list. Emotionally.`
+4. `👋 {mention}, welcome back. Same door, same doorman, same tea.`
 
-Arrival, posted once in the member group when the bot is added: `🕶 Evening. I'm Do'ppi Doorman, the new face at the door. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`
+Reminder:
+
+1. `📋 {mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`
+2. `⏰ {mention}, two days at the door. The tea has gone cold twice. 4 steps, then Done.`
+3. `🕶 {mention}, I've been holding this door for 48 hours. My arm is tired. 4 steps, Done below.`
+4. `📋 {mention}, the list has your name and a very sad empty box. 4 steps, Done fixes it.`
+
+Goodbye (`{name}` is the escaped first name, plain text, no mention):
+
+1. `🚪 {name} has left the building. The tea is still warm. We'll pretend we're fine.`
+2. `🕯 {name} walked out. I held the door, as always. Nobody holds the door for me.`
+3. `📋 {name} is off the list. I crossed it out slowly, for dramatic effect.`
+4. `🥀 {name} left UzSU Germany. The do'ppi stays on, but my heart is off duty for five minutes.`
+
+Popup, someone else presses (alert):
+
+1. `Nice try. This button has someone else's name on it.`
+2. `Not your button. I'm watching.`
+3. `This one's reserved. Get your own welcome.`
+4. `Hands off. That's somebody else's door.`
+
+Popup, already done:
+
+1. `You're already in. The door doesn't open wider.`
+2. `Already done. Pressing harder won't make it more done.`
+3. `You're in. Relax.`
+4. `Still in. Still welcome. Still not opening twice.`
+
+Popup, out-of-date button (one line): `This button is out of date.`
+
+`/start` and `/help`:
+
+1. `I'm Do'ppi Doorman. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`
+2. `Do'ppi Doorman. UzSU Germany. I greet, I check the list, I remind. I do not do small talk.`
+3. `I'm the doorman of UzSU Germany. New members get a welcome and 4 steps. Everyone else gets a nod.`
+
+`/pending`, not an administrator:
+
+1. `Staff only. Nice do'ppi though.`
+2. `That list is for admins. You're not on that list.`
+3. `Staff only. I don't make the rules. I just enforce them, smugly.`
+
+`/pending`, nobody pending:
+
+1. `Nobody's waiting at the door. Suspiciously quiet.`
+2. `Everyone's done. I'm almost disappointed.`
+3. `Zero pending. Even the tea is bored.`
+
+`/pending` header: `Not done yet: {count}`; overflow line: `and {count} more`.
+
+Arrival, posted once in the member group when the bot is added: `🕶 Evening. I'm Do'ppi Doorman, the new face at the door. My predecessor Wachter has been let go: he kept dozing off on shift and letting people walk in unannounced. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`
+
+Wachter farewell: `🚪 Wachter just left the building. Didn't greet anyone on the way out either. Consistent to the end.`
 
 Wrong door, posted in any other group the bot is added to, right before it leaves: `🚪 Wrong door. I only work one club. Bye.`
 

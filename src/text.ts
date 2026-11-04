@@ -15,3 +15,7 @@ export function visibleLength(html: string): number {
     .replace(/<[^>]*>/g, '')
     .replace(/&(?:amp|lt|gt|quot);/g, '_').length;
 }
+
+/** Chooses one of several text variants. Tests inject a fixed choice. */
+export type Pick = <T>(options: readonly T[]) => T;
+export const randomPick: Pick = (options) => options[Math.floor(Math.random() * options.length)]!;

@@ -18,6 +18,12 @@ describe('parseEnv', () => {
     });
   });
 
+  it('reads WACHTER_USER_ID as a number, and treats it as unset when empty', () => {
+    expect(parseEnv({ ...GOOD_ENV, WACHTER_USER_ID: '615864162' }).WACHTER_USER_ID).toBe(615864162);
+    expect(parseEnv({ ...GOOD_ENV, WACHTER_USER_ID: '' }).WACHTER_USER_ID).toBeUndefined();
+    expect(() => parseEnv({ ...GOOD_ENV, WACHTER_USER_ID: '@wachter_bot' })).toThrow(/WACHTER_USER_ID/);
+  });
+
   it('treats variables left empty, as in .env.example, as not set', () => {
     const env = parseEnv({ ...GOOD_ENV, REMINDER_HOURS: '', LOG_LEVEL: '' });
     expect(env.REMINDER_HOURS).toBe(0);

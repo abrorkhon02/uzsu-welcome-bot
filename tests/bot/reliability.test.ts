@@ -69,7 +69,7 @@ describe('a restart', () => {
     const third = await createHarness({ store: first.store, clock: first.now });
     await leave(third, TG.amina);
     await third.send(chatMemberUpdate(GROUP_ID, TG.amina, 'left', 'member'));
-    expect(third.tg.messagesTo(GROUP_ID)).toHaveLength(1);
+    expect(third.tg.messagesTo(GROUP_ID)).toHaveLength(2); // the goodbye and the welcome back
     expect(third.tg.latestShown(GROUP_ID).text).toContain('back already?');
   });
 

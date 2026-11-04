@@ -8,6 +8,7 @@ import type { BotContext } from '../../src/bot/context';
 import { createLogger, type Logger } from '../../src/logger';
 import { PrismaStore } from '../../src/store/prismaStore';
 import type { Store } from '../../src/store/types';
+import type { Pick } from '../../src/text';
 import { MemoryStore } from './memoryStore';
 import {
   BOT_INFO,
@@ -90,6 +91,10 @@ export interface HarnessOptions {
   reminderHours?: number;
   /** Reuse the clock of an earlier harness. */
   clock?: { value: Date };
+  /** Chooses among text variants; default is the first variant of every family. */
+  pick?: Pick;
+  /** Telegram user id of the old Wachter bot; default: unset. */
+  wachterUserId?: number;
 }
 
 /** A bot on the offline Telegram stub. */
@@ -120,6 +125,8 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
       return Promise.resolve();
     },
     transport: tg.transformer,
+    pick: options.pick ?? ((variants) => variants[0]!),
+    ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
   });
   // bot.handleUpdate rethrows middleware errors; the polling loop of
   // bot.start() hands them to the installed error handler instead. The

@@ -2,13 +2,14 @@ import { Composer, type Api } from 'grammy';
 import * as copy from '../copy';
 import { logError, type Logger } from '../logger';
 import type { Store } from '../store/types';
-import { visibleLength } from '../text';
+import { visibleLength, type Pick } from '../text';
 import type { BotContext } from './context';
 
 export interface PrivateOptions {
   store: Store;
   logger: Logger;
   groupChatId: number;
+  pick: Pick;
 }
 
 /** Keeps the /pending answer well below Telegram's 4096 characters. */
@@ -34,22 +35,22 @@ async function isGroupAdmin(api: Api, logger: Logger, groupChatId: number, userI
 
 /** /start, /help and /pending in a private chat. The commands do nothing in the group. */
 export function privateComposer(options: PrivateOptions): Composer<BotContext> {
-  const { store, logger, groupChatId } = options;
+  const { store, logger, groupChatId, pick } = options;
   const composer = new Composer<BotContext>();
   const priv = composer.chatType('private');
 
   priv.command(['start', 'help'], async (ctx) => {
-    await ctx.reply(copy.privateHelp);
+    await ctx.reply(pick(copy.privateHelp));
   });
 
   priv.command('pending', async (ctx) => {
     if (!(await isGroupAdmin(ctx.api, logger, groupChatId, ctx.from.id))) {
-      await ctx.reply(copy.pending.notAdmin);
+      await ctx.reply(pick(copy.pending.notAdmin));
       return;
     }
     const members = await store.listPending();
     if (members.length === 0) {
-      await ctx.reply(copy.pending.none);
+      await ctx.reply(pick(copy.pending.none));
       return;
     }
     const lines: string[] = [];

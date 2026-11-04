@@ -1,8 +1,9 @@
-import { escapeHtml } from './text';
+import { escapeHtml, type Pick } from './text';
 
 // Every word the bot says, in one place: texts, button labels and answers.
 // Text that carries user data goes through escapeHtml (directly or via
-// mention) before it is sent in HTML parse mode.
+// mention) before it is sent in HTML parse mode. A message with several
+// variants is an array; the caller picks one through the injected `Pick`.
 
 /** Working name of the bot. The username is set in BotFather. */
 export const BOT_NAME = "Do'ppi Doorman";
@@ -21,8 +22,24 @@ export function mention(person: Mentioned): string {
   return `<a href="tg://user?id=${person.userId}">${escapeHtml(person.firstName)}</a>`;
 }
 
-/** The welcome message; `mention` is already HTML. */
-export const welcome = (mention: string): string => `🕶 ${mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪
+/** Opening lines of the welcome; `mention` is already HTML. */
+export const welcomeOpenings: ReadonlyArray<(mention: string) => string> = [
+  (mention) => `🕶 ${mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`,
+  (mention) => `🕶 ${mention}, name's on the list, do'ppi's on the head. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`,
+  (mention) => `🚪 ${mention}, the door opened. Don't let it go to your head. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`,
+  (mention) => `🍵 ${mention}, fresh face, fresh tea. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`,
+];
+
+/** Closing lines of the welcome. */
+export const welcomeClosings: readonly string[] = [
+  "Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.",
+  "All 4 done? Press <b>Done</b>. I'll know if you're lying. I won't, but still.",
+  "Finished? Press <b>Done</b> below. The button doesn't bite. I might.",
+  "Done with all 4? Press <b>Done</b>. I've got nowhere else to be.",
+];
+
+/** The welcome message; opening and closing are picked independently. */
+export const welcome = (mention: string, pick: Pick): string => `${pick(welcomeOpenings)(mention)}
 
 🇺🇿
 
@@ -62,33 +79,82 @@ Please complete 4 short steps within your first 24 hours:
 
 Questions? 👉 @asiimovA
 
-Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.`;
+${pick(welcomeClosings)}`;
 
-export const thanks = (mention: string): string => `✅ ${mention}, you're on the list. Welcome in. Tea's on the left. 🍵`;
+type Variant = (mention: string) => string;
 
-export const welcomeBack = (mention: string): string => `👋 ${mention}, back already? Don't worry, I remember your face.`;
+export const thanks: readonly Variant[] = [
+  (mention) => `✅ ${mention}, you're on the list. Welcome in. Tea's on the left. 🍵`,
+  (mention) => `✅ ${mention}, checked, stamped, approved. Don't make me regret it.`,
+  (mention) => `✅ ${mention}, you're officially in. I'll stop staring now. Mostly.`,
+  (mention) => `✅ ${mention}, all 4 steps? Look at you. Welcome in.`,
+];
 
-export const reminder = (mention: string): string =>
-  `📋 ${mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`;
+export const welcomeBack: readonly Variant[] = [
+  (mention) => `👋 ${mention}, back already? Don't worry, I remember your face.`,
+  (mention) => `👋 ${mention}, couldn't stay away, huh. Your spot was still warm.`,
+  (mention) => `👋 ${mention}, look who's back. I never took you off the list. Emotionally.`,
+  (mention) => `👋 ${mention}, welcome back. Same door, same doorman, same tea.`,
+];
+
+export const reminder: readonly Variant[] = [
+  (mention) => `📋 ${mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`,
+  (mention) => `⏰ ${mention}, two days at the door. The tea has gone cold twice. 4 steps, then Done.`,
+  (mention) => `🕶 ${mention}, I've been holding this door for 48 hours. My arm is tired. 4 steps, Done below.`,
+  (mention) => `📋 ${mention}, the list has your name and a very sad empty box. 4 steps, Done fixes it.`,
+];
+
+/** Said when a member who had pressed Done leaves on their own; `name` is the escaped first name, plain text. */
+export const goodbye: readonly Variant[] = [
+  (name) => `🚪 ${name} has left the building. The tea is still warm. We'll pretend we're fine.`,
+  (name) => `🕯 ${name} walked out. I held the door, as always. Nobody holds the door for me.`,
+  (name) => `📋 ${name} is off the list. I crossed it out slowly, for dramatic effect.`,
+  (name) => `🥀 ${name} left UzSU Germany. The do'ppi stays on, but my heart is off duty for five minutes.`,
+];
 
 /** Answers to button presses (plain text). */
 export const toast = {
-  notNewMember: "Nice try. This button has someone else's name on it.",
-  alreadyDone: "You're already in. The door doesn't open wider.",
+  notNewMember: [
+    "Nice try. This button has someone else's name on it.",
+    "Not your button. I'm watching.",
+    "This one's reserved. Get your own welcome.",
+    "Hands off. That's somebody else's door.",
+  ],
+  alreadyDone: [
+    "You're already in. The door doesn't open wider.",
+    "Already done. Pressing harder won't make it more done.",
+    "You're in. Relax.",
+    'Still in. Still welcome. Still not opening twice.',
+  ],
   stale: 'This button is out of date.',
-};
+} as const;
 
-export const privateHelp = `I'm ${BOT_NAME}. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`;
+export const privateHelp: readonly string[] = [
+  `I'm ${BOT_NAME}. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`,
+  `${BOT_NAME}. UzSU Germany. I greet, I check the list, I remind. I do not do small talk.`,
+  "I'm the doorman of UzSU Germany. New members get a welcome and 4 steps. Everyone else gets a nod.",
+];
 
 /** Posted once when the bot is added to the member group. */
-export const arrival = `🕶 Evening. I'm ${BOT_NAME}, the new face at the door. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`;
+export const arrival = `🕶 Evening. I'm ${BOT_NAME}, the new face at the door. My predecessor Wachter has been let go: he kept dozing off on shift and letting people walk in unannounced. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`;
+
+/** Posted once when the old Wachter bot leaves or is removed from the member group. */
+export const wachterFarewell = "🚪 Wachter just left the building. Didn't greet anyone on the way out either. Consistent to the end.";
 
 /** Posted in any other group the bot is added to, right before it leaves. */
 export const wrongDoor = '🚪 Wrong door. I only work one club. Bye.';
 
 export const pending = {
-  notAdmin: 'Staff only. Nice do\'ppi though.',
-  none: "Nobody's waiting at the door. Suspiciously quiet.",
+  notAdmin: [
+    "Staff only. Nice do'ppi though.",
+    "That list is for admins. You're not on that list.",
+    "Staff only. I don't make the rules. I just enforce them, smugly.",
+  ],
+  none: [
+    "Nobody's waiting at the door. Suspiciously quiet.",
+    "Everyone's done. I'm almost disappointed.",
+    'Zero pending. Even the tea is bored.',
+  ],
   header: (count: number): string => `Not done yet: ${count}`,
   more: (count: number): string => `and ${count} more`,
 };

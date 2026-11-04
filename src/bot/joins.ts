@@ -37,7 +37,8 @@ export function joinsComposer(welcome: WelcomeService, logger: Logger, groupChat
   composer.on('chat_member', async (ctx) => {
     const { old_chat_member: before, new_chat_member: after } = ctx.chatMember;
     if (!isInside(before) && isInside(after)) await welcome.join(after.user);
-    else if (isInside(before) && !isInside(after)) await welcome.leave(after.user);
+    // Voluntary only when the person is the one who made the change.
+    else if (isInside(before) && !isInside(after)) await welcome.leave(after.user, ctx.chatMember.from.id === after.user.id);
   });
 
   composer.on('message:new_chat_members', async (ctx) => {
@@ -45,7 +46,7 @@ export function joinsComposer(welcome: WelcomeService, logger: Logger, groupChat
   });
 
   composer.on('message:left_chat_member', async (ctx) => {
-    await welcome.leave(ctx.message.left_chat_member);
+    await welcome.leave(ctx.message.left_chat_member, ctx.message.from?.id === ctx.message.left_chat_member.id);
   });
 
   return composer;

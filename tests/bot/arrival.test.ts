@@ -11,7 +11,7 @@ afterAll(async () => {
 });
 
 const ARRIVAL =
-  "🕶 Evening. I'm Do'ppi Doorman, the new face at the door. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.";
+  "🕶 Evening. I'm Do'ppi Doorman, the new face at the door. My predecessor Wachter has been let go: he kept dozing off on shift and letting people walk in unannounced. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.";
 
 describe('the bot arrives in the member group', () => {
   it.each(['member', 'administrator'] as const)('posts the arrival line once when added as %s', async (status) => {

@@ -25,6 +25,11 @@ export const envSchema = z.object({
     .min(0, `must be between 0 and ${MAX_REMINDER_HOURS}`)
     .max(MAX_REMINDER_HOURS, `must be between 0 and ${MAX_REMINDER_HOURS}`)
     .default(0),
+  WACHTER_USER_ID: z
+    .string()
+    .regex(/^\d{1,15}$/, 'must be a numeric Telegram user id')
+    .transform(Number)
+    .optional(),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
 });
 
