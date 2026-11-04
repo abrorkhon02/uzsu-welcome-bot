@@ -88,7 +88,7 @@ export function createApp(options: AppOptions): App {
   });
 
   bot.use(groupGuard(options.logger, options.groupChatId));
-  bot.use(joinsComposer(welcome));
+  bot.use(joinsComposer(welcome, options.logger, options.groupChatId));
   bot.use(doneComposer(welcome));
   bot.use(privateComposer({ store: options.store, logger: options.logger, groupChatId: options.groupChatId }));
   // Any other button press, for example one on a very old message.

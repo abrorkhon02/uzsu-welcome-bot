@@ -34,7 +34,7 @@ describe('/pending', () => {
     expect(sent[0]!.payload.chat_id).toBe(TG.admin.id);
     expect(sent[0]!.payload.text).toBe(
       [
-        "Tayyor bo'lmaganlar / Not done yet: 3",
+        'Not done yet: 3',
         '1. @bekzod_n · 28.10.2026',
         '2. <a href="tg://user?id=7998">Hidden</a> · 29.10.2026',
         '3. @big_id_user · 01.11.2026',
@@ -45,7 +45,7 @@ describe('/pending', () => {
   it('says so when nobody is pending', async () => {
     await h.send(privateText(TG.admin, '/pending'));
 
-    expect(h.tg.lastTextTo(TG.admin.id)).toBe('Hamma tayyor / Everyone is done');
+    expect(h.tg.lastTextTo(TG.admin.id)).toBe("Nobody's waiting at the door. Suspiciously quiet.");
   });
 
   it('is refused to a member who is not an administrator', async () => {
@@ -55,13 +55,13 @@ describe('/pending', () => {
 
     await h.send(privateText(TG.stranger, '/pending'));
 
-    expect(h.tg.textsTo(TG.stranger.id)).toEqual(['Bu buyruq faqat guruh adminlari uchun / This command is for group admins only']);
+    expect(h.tg.textsTo(TG.stranger.id)).toEqual(["Staff only. Nice do'ppi though."]);
   });
 
   it('is refused to someone who is not in the group at all', async () => {
     await h.send(privateText(TG.stranger, '/pending'));
 
-    expect(h.tg.textsTo(TG.stranger.id)).toEqual(['Bu buyruq faqat guruh adminlari uchun / This command is for group admins only']);
+    expect(h.tg.textsTo(TG.stranger.id)).toEqual(["Staff only. Nice do'ppi though."]);
   });
 
   it('is allowed to the owner of the group', async () => {
@@ -69,17 +69,17 @@ describe('/pending', () => {
 
     await h.send(privateText(TG.stranger, '/pending'));
 
-    expect(h.tg.lastTextTo(TG.stranger.id)).toBe('Hamma tayyor / Everyone is done');
+    expect(h.tg.lastTextTo(TG.stranger.id)).toBe("Nobody's waiting at the door. Suspiciously quiet.");
   });
 
   it('checks the group live on every call', async () => {
     await h.send(privateText(TG.admin, '/pending'));
-    expect(h.tg.lastTextTo(TG.admin.id)).toBe('Hamma tayyor / Everyone is done');
+    expect(h.tg.lastTextTo(TG.admin.id)).toBe("Nobody's waiting at the door. Suspiciously quiet.");
 
     h.tg.setStatus(GROUP_ID, TG.admin.id, 'member');
     await h.send(privateText(TG.admin, '/pending'));
 
-    expect(h.tg.lastTextTo(TG.admin.id)).toContain('faqat guruh adminlari');
+    expect(h.tg.lastTextTo(TG.admin.id)).toContain('Staff only');
     expect(h.tg.callsOf('getChatMember')).toHaveLength(2);
     expect(h.tg.callsOf('getChatMember')[0]!.payload).toMatchObject({ chat_id: GROUP_ID, user_id: TG.admin.id });
   });
@@ -89,7 +89,7 @@ describe('/pending', () => {
 
     await h.send(privateText(TG.admin, '/pending'));
 
-    expect(h.tg.lastTextTo(TG.admin.id)).toContain('faqat guruh adminlari');
+    expect(h.tg.lastTextTo(TG.admin.id)).toContain('Staff only');
   });
 
   it('does nothing in the group, even for an administrator', async () => {
@@ -111,18 +111,18 @@ describe('/pending', () => {
 
     const text = h.tg.lastTextTo(TG.admin.id);
     const lines = text.split('\n');
-    expect(lines[0]).toBe("Tayyor bo'lmaganlar / Not done yet: 150");
+    expect(lines[0]).toBe('Not done yet: 150');
     expect(text.length).toBeLessThan(4096);
     const listed = lines.filter((line) => /^\d+\. /.test(line)).length;
     expect(listed).toBeGreaterThan(50);
     expect(listed).toBeLessThan(150);
-    expect(lines.at(-1)).toBe(`va yana / and ${150 - listed} more`);
+    expect(lines.at(-1)).toBe(`and ${150 - listed} more`);
   });
 });
 
 describe('/start and /help', () => {
   const expected =
-    "Salom! Men Do'ppi Doorman, UzSU Germany guruhining yangi a'zolarini kutib olaman. / Hi! I am Do'ppi Doorman, I welcome new members of the UzSU Germany group.";
+    "I'm Do'ppi Doorman. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.";
 
   it.each(['/start', '/help'])('%s answers with one line about what the bot does', async (command) => {
     await h.send(privateText(TG.stranger, command));

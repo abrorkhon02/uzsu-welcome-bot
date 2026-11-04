@@ -54,7 +54,7 @@ describe('the Done button', () => {
     await press(h, TG.bek, welcome);
 
     expect(h.tg.answers).toEqual([
-      { text: "Bu tugma faqat yangi a'zo uchun / This button is only for the new member", alert: true },
+      { text: "Nice try. This button has someone else's name on it.", alert: true },
     ]);
     expect(h.tg.callsOf('editMessageText')).toHaveLength(0);
     expect(h.tg.message(GROUP_ID, welcome.messageId).buttons).toHaveLength(1);
@@ -78,7 +78,7 @@ describe('the Done button', () => {
 
     await h.send(groupCallback(TG.amina, GROUP_ID, 'done:7001', welcome.messageId));
 
-    expect(h.tg.answers).toEqual([{ text: 'Allaqachon bajarilgan / Already done', alert: false }]);
+    expect(h.tg.answers).toEqual([{ text: "You're already in. The door doesn't open wider.", alert: false }]);
     expect(h.tg.callsOf('editMessageText')).toHaveLength(0);
     expect(h.tg.callsOf('sendMessage')).toHaveLength(0);
     expect((await memberOf(h, TG.amina)).doneAt).toEqual(doneAt);
@@ -90,13 +90,13 @@ describe('the Done button', () => {
     await Promise.all([press(h, TG.amina, welcome), press(h, TG.amina, welcome)]);
 
     expect(h.tg.callsOf('editMessageText')).toHaveLength(1);
-    expect(h.tg.answers.map((a) => a.text)).toEqual([undefined, 'Allaqachon bajarilgan / Already done']);
+    expect(h.tg.answers.map((a) => a.text)).toEqual([undefined, "You're already in. The door doesn't open wider."]);
   });
 
   it('answers a button that belongs to nobody the bot knows with an out-of-date toast', async () => {
     await h.send(groupCallback(TG.amina, GROUP_ID, 'done:7001', 4321));
 
-    expect(h.tg.answers).toEqual([{ text: 'Bu tugma eskirgan / This button is out of date', alert: false }]);
+    expect(h.tg.answers).toEqual([{ text: 'This button is out of date.', alert: false }]);
     expect(h.tg.callsOf('editMessageText')).toHaveLength(0);
   });
 

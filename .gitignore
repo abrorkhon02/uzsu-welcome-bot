@@ -6,3 +6,6 @@ coverage/
 !.env.example
 *.log
 backups/
+assets/avatar-drafts/
+assets/avatar-drafts-v2/
+assets/codex-avatar*.log

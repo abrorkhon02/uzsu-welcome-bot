@@ -1,5 +1,7 @@
 import { Composer } from 'grammy';
 import type { ChatMember } from 'grammy/types';
+import * as copy from '../copy';
+import { logError, type Logger } from '../logger';
 import type { WelcomeService } from '../services/welcome';
 import type { BotContext } from './context';
 
@@ -14,8 +16,23 @@ function isInside(member: ChatMember): boolean {
  * also covers people approved through a join request); the service messages
  * are the fallback. Repeats are absorbed by the service.
  */
-export function joinsComposer(welcome: WelcomeService): Composer<BotContext> {
+export function joinsComposer(welcome: WelcomeService, logger: Logger, groupChatId: number): Composer<BotContext> {
   const composer = new Composer<BotContext>();
+
+  // The bot itself was added to the member group: one arrival post. A
+  // promotion from member to administrator is not an arrival.
+  composer.on('my_chat_member', async (ctx) => {
+    if (ctx.chat.id !== groupChatId) return;
+    const { old_chat_member: before, new_chat_member: after } = ctx.myChatMember;
+    const wasOut = before.status === 'left' || before.status === 'kicked';
+    const isIn = after.status === 'member' || after.status === 'administrator';
+    if (!wasOut || !isIn) return;
+    try {
+      await ctx.api.sendMessage(groupChatId, copy.arrival);
+    } catch (error) {
+      logError(logger, error, 'arrival_failed');
+    }
+  });
 
   composer.on('chat_member', async (ctx) => {
     const { old_chat_member: before, new_chat_member: after } = ctx.chatMember;

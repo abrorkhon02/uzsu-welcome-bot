@@ -22,11 +22,9 @@ export function mention(person: Mentioned): string {
 }
 
 /** The welcome message; `mention` is already HTML. */
-export const welcome = (mention: string): string => `🇺🇿
+export const welcome = (mention: string): string => `🕶 ${mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪
 
-Salom, ${mention}
-
-UzSU Germany jamoasiga xush kelibsiz 🇺🇿🤝🇩🇪
+🇺🇿
 
 Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
@@ -45,13 +43,7 @@ Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
 Savollar? 👉 @asiimovA
 
-Hammasini bajargach, pastdagi <b>Tayyor</b> tugmasini bosing 👇
-
 🇬🇧
-
-Hello, ${mention}
-
-Welcome to UzSU Germany 🇺🇿🤝🇩🇪
 
 Please complete 4 short steps within your first 24 hours:
 
@@ -70,27 +62,33 @@ Please complete 4 short steps within your first 24 hours:
 
 Questions? 👉 @asiimovA
 
-When you are done, press <b>Done</b> below 👇`;
+Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.`;
 
-export const thanks = (mention: string): string => `✅ ${mention}, rahmat va xush kelibsiz! / Thank you and welcome! 🎉`;
+export const thanks = (mention: string): string => `✅ ${mention}, you're on the list. Welcome in. Tea's on the left. 🍵`;
 
-export const welcomeBack = (mention: string): string => `👋 Qaytganingiz bilan, ${mention}! / Welcome back, ${mention}!`;
+export const welcomeBack = (mention: string): string => `👋 ${mention}, back already? Don't worry, I remember your face.`;
 
 export const reminder = (mention: string): string =>
-  `⏰ ${mention}, 4 ta qadamni bajarib, Tayyor tugmasini bosing. / Please finish the 4 steps and press Done.`;
+  `📋 ${mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`;
 
 /** Answers to button presses (plain text). */
 export const toast = {
-  notNewMember: "Bu tugma faqat yangi a'zo uchun / This button is only for the new member",
-  alreadyDone: 'Allaqachon bajarilgan / Already done',
-  stale: 'Bu tugma eskirgan / This button is out of date',
+  notNewMember: "Nice try. This button has someone else's name on it.",
+  alreadyDone: "You're already in. The door doesn't open wider.",
+  stale: 'This button is out of date.',
 };
 
-export const privateHelp = `Salom! Men ${BOT_NAME}, UzSU Germany guruhining yangi a'zolarini kutib olaman. / Hi! I am ${BOT_NAME}, I welcome new members of the UzSU Germany group.`;
+export const privateHelp = `I'm ${BOT_NAME}. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`;
+
+/** Posted once when the bot is added to the member group. */
+export const arrival = `🕶 Evening. I'm ${BOT_NAME}, the new face at the door. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`;
+
+/** Posted in any other group the bot is added to, right before it leaves. */
+export const wrongDoor = '🚪 Wrong door. I only work one club. Bye.';
 
 export const pending = {
-  notAdmin: 'Bu buyruq faqat guruh adminlari uchun / This command is for group admins only',
-  none: 'Hamma tayyor / Everyone is done',
-  header: (count: number): string => `Tayyor bo'lmaganlar / Not done yet: ${count}`,
-  more: (count: number): string => `va yana / and ${count} more`,
+  notAdmin: 'Staff only. Nice do\'ppi though.',
+  none: "Nobody's waiting at the door. Suspiciously quiet.",
+  header: (count: number): string => `Not done yet: ${count}`,
+  more: (count: number): string => `and ${count} more`,
 };

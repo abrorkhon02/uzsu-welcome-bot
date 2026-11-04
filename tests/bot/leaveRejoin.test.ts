@@ -191,7 +191,7 @@ describe('a person rejoins', () => {
     const again = h.tg.latestShown(GROUP_ID);
 
     await h.send(groupCallback(TG.amina, GROUP_ID, 'done:7001', first.messageId));
-    expect(h.tg.answers.at(-1)?.text).toBe('Bu tugma eskirgan / This button is out of date');
+    expect(h.tg.answers.at(-1)?.text).toBe('This button is out of date.');
     expect((await memberOf(h, TG.amina)).doneAt).toBeNull();
 
     await press(h, TG.amina, again);

@@ -10,7 +10,7 @@ Name: Do'ppi Doorman, username `@uzsu_doppi_doorman_bot`. The name, username and
 
 One Telegram supergroup, the UzSU Germany member chat. Its chat id comes from `.env` (`GROUP_CHAT_ID`).
 The bot is an administrator there with the right to delete messages. Any other group or channel the
-bot is added to is left at once.
+bot is added to is left at once; a group or supergroup first gets a one-line "wrong door" message.
 
 Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum introduction length,
 `#update`, captcha, restrictions on new members.
@@ -31,7 +31,7 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 ### The Done button
 
 - Only the person the welcome is for may press it. Anyone else gets a callback alert:
-  `Bu tugma faqat yangi a'zo uchun / This button is only for the new member`, and nothing changes.
+  `Nice try. This button has someone else's name on it.`, and nothing changes.
 - On the right press: the welcome message is edited in place to the short thanks line, with no
   buttons, and the member row records `done_at`. No new message is posted.
 - A second press after done answers with a short toast and changes nothing.
@@ -54,6 +54,20 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 - Had pressed Done before: a one-line welcome back, deleted after 10 minutes.
 - Had not: the full welcome again; the old welcome message is deleted first if it still exists.
 
+### The bot arrives
+
+- When the bot itself is added to the member group (a `my_chat_member` update for that chat whose new
+  status is `member` or `administrator` and whose old status was `left` or `kicked`), it posts the
+  arrival line once, in HTML parse mode, with link previews off and a normal notification. A restart
+  or a promotion from member to administrator posts nothing. A failed send is logged and ignored.
+
+### Another group or channel
+
+- A `my_chat_member` update saying the bot was added (new status `member` or `administrator`) to
+  another group or supergroup makes the bot send the wrong-door line there, then leave. A failed send
+  is logged and ignored; the leave still happens. A channel gets no message. Any other update from an
+  unknown chat makes the bot leave silently.
+
 ### Admin command
 
 - `/pending` in a private chat with the bot, from a current administrator of the group (checked live
@@ -74,11 +88,9 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 Welcome, HTML (`{mention}` is the newcomer's mention):
 
 ```
+🕶 {mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪
+
 🇺🇿
-
-Salom, {mention}
-
-UzSU Germany jamoasiga xush kelibsiz 🇺🇿🤝🇩🇪
 
 Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
@@ -97,13 +109,7 @@ Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
 Savollar? 👉 @asiimovA
 
-Hammasini bajargach, pastdagi <b>Tayyor</b> tugmasini bosing 👇
-
 🇬🇧
-
-Hello, {mention}
-
-Welcome to UzSU Germany 🇺🇿🤝🇩🇪
 
 Please complete 4 short steps within your first 24 hours:
 
@@ -122,13 +128,31 @@ Please complete 4 short steps within your first 24 hours:
 
 Questions? 👉 @asiimovA
 
-When you are done, press <b>Done</b> below 👇
+Done all 4? Press <b>Done</b> below. I'll be standing right here. Obviously.
 ```
 
-Thanks line after Done: `✅ {mention}, rahmat va xush kelibsiz! / Thank you and welcome! 🎉`
+Thanks line after Done: `✅ {mention}, you're on the list. Welcome in. Tea's on the left. 🍵`
 
-Welcome back: `👋 Qaytganingiz bilan, {mention}! / Welcome back, {mention}!`
+Welcome back: `👋 {mention}, back already? Don't worry, I remember your face.`
 
-Reminder: `⏰ {mention}, 4 ta qadamni bajarib, Tayyor tugmasini bosing. / Please finish the 4 steps and press Done.`
+Reminder: `📋 {mention}, you're on the list, but there's no tick next to your name. Even my do'ppi is confused. 4 steps, Done button below.`
+
+Button answers:
+
+- Someone else presses: `Nice try. This button has someone else's name on it.`
+- Second press: `You're already in. The door doesn't open wider.`
+- Out-of-date button: `This button is out of date.`
+
+`/start` and `/help`: `I'm Do'ppi Doorman. I stand at the UzSU Germany door, greet new members and make sure they do their 4 steps. That's it. That's the job.`
+
+`/pending`:
+
+- Not an administrator: `Staff only. Nice do'ppi though.`
+- Nobody pending: `Nobody's waiting at the door. Suspiciously quiet.`
+- Header: `Not done yet: {count}`; overflow line: `and {count} more`.
+
+Arrival, posted once in the member group when the bot is added: `🕶 Evening. I'm Do'ppi Doorman, the new face at the door. New members get greeted, the list gets checked, the tea stays hot. Carry on, I'm watching.`
+
+Wrong door, posted in any other group the bot is added to, right before it leaves: `🚪 Wrong door. I only work one club. Bye.`
 
 Link previews are off for every message.

@@ -70,7 +70,7 @@ describe('a restart', () => {
     await leave(third, TG.amina);
     await third.send(chatMemberUpdate(GROUP_ID, TG.amina, 'left', 'member'));
     expect(third.tg.messagesTo(GROUP_ID)).toHaveLength(1);
-    expect(third.tg.latestShown(GROUP_ID).text).toContain('Qaytganingiz bilan');
+    expect(third.tg.latestShown(GROUP_ID).text).toContain('back already?');
   });
 
   it('does not greet a person again when their join is signalled after the restart', async () => {
@@ -135,7 +135,7 @@ describe('the sweep', () => {
 
     await h.send(groupCallback(TG.amina, GROUP_ID, 'something:else', 5));
 
-    expect(h.tg.answers).toEqual([{ text: 'Bu tugma eskirgan / This button is out of date', alert: false }]);
+    expect(h.tg.answers).toEqual([{ text: 'This button is out of date.', alert: false }]);
   });
 
   it('keeps the member row after Done, so a rejoin is recognised', async () => {

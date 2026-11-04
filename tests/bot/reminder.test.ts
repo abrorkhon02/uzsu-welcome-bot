@@ -197,7 +197,7 @@ describe('Done after a reminder', () => {
     await press(h, TG.bek, h.tg.latestShown(GROUP_ID));
 
     expect(h.tg.answers.at(-1)).toEqual({
-      text: "Bu tugma faqat yangi a'zo uchun / This button is only for the new member",
+      text: "Nice try. This button has someone else's name on it.",
       alert: true,
     });
     expect((await memberOf(h, TG.amina)).doneAt).toBeNull();

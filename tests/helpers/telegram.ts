@@ -427,6 +427,7 @@ export function botMembership(
   chat: { id: number; type: 'group' | 'supergroup' | 'channel' },
   status: 'member' | 'administrator' | 'left' | 'kicked',
   by: User,
+  was: 'member' | 'administrator' | 'left' | 'kicked' = 'left',
 ): Update {
   return {
     update_id: updateId++,
@@ -434,7 +435,7 @@ export function botMembership(
       chat: { ...chat, title: 'Some chat' },
       from: by,
       date: 0,
-      old_chat_member: { user: BOT_INFO, status: 'left' },
+      old_chat_member: { user: BOT_INFO, status: was },
       new_chat_member:
         status === 'kicked' ? { user: BOT_INFO, status, until_date: 0 } : { user: BOT_INFO, status },
     },
