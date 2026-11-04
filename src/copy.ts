@@ -37,8 +37,8 @@ Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 3️⃣ <b>O'z jamoangiz chatiga qo'shiling:</b>
 • <a href="https://t.me/c/2380634468/1">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
 • <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → tadbirlarni tashkil etish jamoasi
-• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media-kontent guruhi
-• <a href="https://t.me/+EXAMPLE_IT_TEAM">Global IT Team</a> → UzSU IT jamoasi
+• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Content</a> → media-kontent guruhi
+• <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT jamoasi
 
 4️⃣ <b>UzSU'ni ijtimoiy tarmoqlarda kuzatib boring:</b>
 <a href="https://www.linkedin.com/company/uzbekistan%E2%80%99s-students-union-in-germany/">LinkedIn</a> | <a href="https://www.instagram.com/uzsu.germany">Instagram</a> | <a href="https://t.me/uzbek_su">Telegram Channel</a> | <a href="http://linktr.ee/uzsugermany">Linktree</a>
@@ -62,7 +62,7 @@ Please complete 4 short steps within your first 24 hours:
 3️⃣ <b>Join your team chat:</b>
 • <a href="https://t.me/c/2380634468/1">InfoCom Team</a> → social media management and Content Creation
 • <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → event organization team
-• <a href="https://t.me/+EXAMPLE_GROUP">InfoCom Content</a> → media content group
+• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Content</a> → media content group
 • <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT Team
 
 4️⃣ <b>Follow UzSU on social media:</b>
