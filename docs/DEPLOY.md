@@ -186,7 +186,7 @@ gunzip -c ~/backups/uzsu_welcome-YYYY-MM-DD.sql.gz | psql --dbname=uzsu_welcome
 
 ### Bot in BotFather
 
-1. `/newbot`: name `Salom Samovar`, then a username of choice; copy the token into `.env`.
+1. `/newbot`: name `Do'ppi Doorman`, username `uzsu_doppi_doorman_bot`; copy the token into `.env`.
 2. Privacy: leave `/setprivacy` on `Enabled`. The bot never reads ordinary group messages; it needs only the join and leave signals and the Done button.
 3. Groups: `/setjoingroups` stays `Enable`d, because the bot has to be added to the member group. It leaves every other group or channel it is added to.
 4. Optional, `/setcommands`:

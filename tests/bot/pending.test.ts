@@ -122,7 +122,7 @@ describe('/pending', () => {
 
 describe('/start and /help', () => {
   const expected =
-    "Salom! Men Salom Samovar, UzSU Germany guruhining yangi a'zolarini kutib olaman. / Hi! I am Salom Samovar, I welcome new members of the UzSU Germany group.";
+    "Salom! Men Do'ppi Doorman, UzSU Germany guruhining yangi a'zolarini kutib olaman. / Hi! I am Do'ppi Doorman, I welcome new members of the UzSU Germany group.";
 
   it.each(['/start', '/help'])('%s answers with one line about what the bot does', async (command) => {
     await h.send(privateText(TG.stranger, command));

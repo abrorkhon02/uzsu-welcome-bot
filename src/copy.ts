@@ -5,7 +5,7 @@ import { escapeHtml } from './text';
 // mention) before it is sent in HTML parse mode.
 
 /** Working name of the bot. The username is set in BotFather. */
-export const BOT_NAME = 'Salom Samovar';
+export const BOT_NAME = "Do'ppi Doorman";
 
 export const DONE_BUTTON = '✅ Tayyor / Done';
 

@@ -4,7 +4,7 @@ Replaces the third-party Wachter bot in the UzSU Germany member chat. Wachter so
 members and asks them to type `#whois done`. This bot greets every new member reliably and lets them
 finish onboarding with one button.
 
-Working name: Salom Samovar. The name, username and texts live in `src/copy.ts`.
+Name: Do'ppi Doorman, username `@uzsu_doppi_doorman_bot`. The name, username and texts live in `src/copy.ts`.
 
 ## Scope
 

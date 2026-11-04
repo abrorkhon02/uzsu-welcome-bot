@@ -1,4 +1,4 @@
-# UzSU Welcome Bot (Salom Samovar)
+# UzSU Welcome Bot (Do'ppi Doorman)
 
 Telegram bot for the UzSU Germany member group. It greets every new member with the onboarding message, lets them finish with one button, and cleans up after itself. It replaces the third-party Wachter bot, which sometimes missed new members. The requirement is `docs/SPEC.md`.
 
