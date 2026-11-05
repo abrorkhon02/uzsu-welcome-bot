@@ -50,9 +50,9 @@ Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 2️⃣ <a href="https://www.notion.so/EXAMPLE">Notion</a>ni <b>saqlab qo'ying</b>: tashkiliy ma'lumotlar uchun
 
 3️⃣ <b>O'z jamoangiz chatiga qo'shiling:</b>
-• <a href="https://t.me/c/2380634468/1">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
+• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
 • <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → tadbirlarni tashkil etish jamoasi
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Content</a> → media-kontent guruhi
+• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media-kontent guruhi
 • <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT jamoasi
 
 4️⃣ <b>UzSU'ni ijtimoiy tarmoqlarda kuzatib boring:</b>
@@ -69,9 +69,9 @@ Please complete 4 short steps within your first 24 hours:
 2️⃣ <b>Bookmark our</b> <a href="https://www.notion.so/EXAMPLE">Notion</a>: for organizational details
 
 3️⃣ <b>Join your team chat:</b>
-• <a href="https://t.me/c/2380634468/1">InfoCom Team</a> → social media management and Content Creation
+• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → social media management and Content Creation
 • <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → event organization team
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Content</a> → media content group
+• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media content group
 • <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT Team
 
 4️⃣ <b>Follow UzSU on social media:</b>
