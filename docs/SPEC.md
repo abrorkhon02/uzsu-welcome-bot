@@ -41,7 +41,8 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 
 - Optional: `REMINDER_HOURS` in `.env`. Unset or 0 means no reminder, which matches the current Wachter
   setting. When set, a person who has not pressed Done after that many hours gets one reminder, posted
-  as a reply to their welcome message, with the same Done button. Done then edits both messages.
+  as a reply to their welcome message, with the same Done button. Done turns the pressed message into the
+  one thanks line and deletes the other one at once.
   Never more than one reminder per join.
 
 ### A person leaves after Done
@@ -167,7 +168,7 @@ Welcome closing lines:
 3. `Finished? Press <b>Done</b> below. The button doesn't bite. I might.`
 4. `Done with all 4? Press <b>Done</b>. I've got nowhere else to be.`
 
-Thanks line after Done (the welcome and the reminder get the same pick):
+Thanks line after Done (posted once, on the pressed message):
 
 1. `✅ {mention}, you're on the list. Welcome in. Tea's on the left. 🍵`
 2. `✅ {mention}, checked, stamped, approved. Don't make me regret it.`

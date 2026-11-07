@@ -176,16 +176,18 @@ export class WelcomeService {
       const now = this.options.clock();
       if (!(await this.store.markDone(userId, now))) return 'already_done';
 
-      const text = this.options.pick(copy.thanks)(copy.mention(member));
-      const messages = [member.welcomeMessageId, member.reminderMessageId].filter((id): id is number => id !== null);
-      for (const id of messages) {
-        try {
-          await this.api.editMessageText(this.options.groupChatId, id, text, { reply_markup: noButtons });
-        } catch (error) {
-          logError(this.options.logger, error, 'thanks_edit_failed');
-        }
-        await this.store.scheduleDeletion(id, new Date(now.getTime() + THANKS_LIFETIME_MS));
+      // One thanks line, on the message that was pressed. The other one (welcome or reminder) goes at once,
+      // so the chat never shows the same thanks twice.
+      try {
+        await this.api.editMessageText(this.options.groupChatId, messageId, this.options.pick(copy.thanks)(copy.mention(member)), {
+          reply_markup: noButtons,
+        });
+      } catch (error) {
+        logError(this.options.logger, error, 'thanks_edit_failed');
       }
+      await this.store.scheduleDeletion(messageId, new Date(now.getTime() + THANKS_LIFETIME_MS));
+      const other = messageId === member.welcomeMessageId ? member.reminderMessageId : member.welcomeMessageId;
+      await this.deleteMessage(other);
       this.options.logger.info({ event: 'member_done' }, 'member done');
       return 'done';
     });

@@ -148,7 +148,7 @@ describe('the reminder', () => {
 });
 
 describe('Done after a reminder', () => {
-  it('edits both the welcome and the reminder to the thanks line when pressed on the reminder', async () => {
+  it('turns the reminder into the one thanks line and deletes the welcome when pressed on the reminder', async () => {
     const h = await createHarness({ reminderHours: 24 });
     const welcome = await join(h, TG.amina);
     await h.advance(24 * HOUR);
@@ -156,15 +156,13 @@ describe('Done after a reminder', () => {
 
     await press(h, TG.amina, reminder);
 
-    for (const message of [welcome, reminder]) {
-      const now = h.tg.message(GROUP_ID, message.messageId);
-      expect(now.html).toBe(specThanks('@aminak'));
-      expect(now.buttons).toEqual([]);
-    }
-    expect(h.tg.messagesTo(GROUP_ID)).toHaveLength(2);
+    const now = h.tg.message(GROUP_ID, reminder.messageId);
+    expect(now.html).toBe(specThanks('@aminak'));
+    expect(now.buttons).toEqual([]);
+    expect(h.tg.isDeleted(GROUP_ID, welcome.messageId)).toBe(true);
   });
 
-  it('edits both messages when pressed on the welcome', async () => {
+  it('turns the welcome into the one thanks line and deletes the reminder when pressed on the welcome', async () => {
     const h = await createHarness({ reminderHours: 24 });
     const welcome = await join(h, TG.amina);
     await h.advance(24 * HOUR);
@@ -172,20 +170,20 @@ describe('Done after a reminder', () => {
 
     await press(h, TG.amina, welcome);
 
-    expect(h.tg.message(GROUP_ID, reminder.messageId).html).toBe(specThanks('@aminak'));
     expect(h.tg.message(GROUP_ID, welcome.messageId).html).toBe(specThanks('@aminak'));
+    expect(h.tg.isDeleted(GROUP_ID, reminder.messageId)).toBe(true);
   });
 
-  it('deletes both thanks lines 48 hours later', async () => {
+  it('deletes the thanks line 48 hours later', async () => {
     const h = await createHarness({ reminderHours: 24 });
-    const welcome = await join(h, TG.amina);
+    await join(h, TG.amina);
     await h.advance(24 * HOUR);
     const reminder = h.tg.latestShown(GROUP_ID);
     await press(h, TG.amina, reminder);
+    expect(h.tg.isDeleted(GROUP_ID, reminder.messageId)).toBe(false);
 
     await h.advance(48 * HOUR);
 
-    expect(h.tg.isDeleted(GROUP_ID, welcome.messageId)).toBe(true);
     expect(h.tg.isDeleted(GROUP_ID, reminder.messageId)).toBe(true);
   });
 

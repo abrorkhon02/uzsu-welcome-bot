@@ -40,7 +40,7 @@ describe('text rotation through the injected picker', () => {
     expect(lines.at(-1)).toBe(closing);
   });
 
-  it('uses one thanks pick for the welcome and the reminder together', async () => {
+  it('shows the thanks pick once, on the pressed reminder, with the welcome gone', async () => {
     let next = 0;
     const h = await createHarness({ reminderHours: 24, pick: (variants) => variants[next++ % variants.length]! });
     const welcome = await join(h, TG.amina);
@@ -51,8 +51,8 @@ describe('text rotation through the injected picker', () => {
     await press(h, TG.amina, reminder);
 
     const expected = "✅ @aminak, checked, stamped, approved. Don't make me regret it.";
-    expect(h.tg.message(GROUP_ID, welcome.messageId).html).toBe(expected);
     expect(h.tg.message(GROUP_ID, reminder.messageId).html).toBe(expected);
+    expect(h.tg.isDeleted(GROUP_ID, welcome.messageId)).toBe(true);
   });
 
   it('uses variant 3 of the welcome back', async () => {
