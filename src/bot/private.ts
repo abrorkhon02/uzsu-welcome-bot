@@ -10,6 +10,8 @@ export interface PrivateOptions {
   logger: Logger;
   groupChatId: number;
   pick: Pick;
+  /** Observers never appear in /pending, even when a row exists from before. */
+  isObserver: (userId: number) => boolean;
 }
 
 /** Keeps the /pending answer well below Telegram's 4096 characters. */
@@ -35,7 +37,7 @@ async function isGroupAdmin(api: Api, logger: Logger, groupChatId: number, userI
 
 /** /start, /help and /pending in a private chat. The commands do nothing in the group. */
 export function privateComposer(options: PrivateOptions): Composer<BotContext> {
-  const { store, logger, groupChatId, pick } = options;
+  const { store, logger, groupChatId, pick, isObserver } = options;
   const composer = new Composer<BotContext>();
   const priv = composer.chatType('private');
 
@@ -48,7 +50,7 @@ export function privateComposer(options: PrivateOptions): Composer<BotContext> {
       await ctx.reply(pick(copy.pending.notAdmin));
       return;
     }
-    const members = await store.listPending();
+    const members = (await store.listPending()).filter((member) => !isObserver(member.userId));
     if (members.length === 0) {
       await ctx.reply(pick(copy.pending.none));
       return;

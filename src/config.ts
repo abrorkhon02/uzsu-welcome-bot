@@ -30,6 +30,21 @@ export const envSchema = z.object({
     .regex(/^\d{1,15}$/, 'must be a numeric Telegram user id')
     .transform(Number)
     .optional(),
+  OBSERVER_USER_IDS: z
+    .string()
+    .transform((value, ctx): readonly number[] => {
+      const items = value.split(',').map((item) => item.trim());
+      if (!items.every((item) => /^\d{1,15}$/.test(item))) {
+        ctx.issues.push({
+          code: 'custom',
+          message: 'must be comma-separated numeric Telegram user ids',
+          input: value,
+        });
+        return z.NEVER;
+      }
+      return items.map(Number);
+    })
+    .optional(),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
 });
 

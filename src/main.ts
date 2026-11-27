@@ -22,6 +22,7 @@ async function main(): Promise<void> {
     groupChatId: env.GROUP_CHAT_ID,
     reminderHours: env.REMINDER_HOURS,
     ...(env.WACHTER_USER_ID === undefined ? {} : { wachterUserId: env.WACHTER_USER_ID }),
+    ...(env.OBSERVER_USER_IDS === undefined ? {} : { observerUserIds: env.OBSERVER_USER_IDS }),
   });
 
   process.on('unhandledRejection', (error) => logError(logger, error, 'unhandled_rejection'));

@@ -81,6 +81,18 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
   is ignored. The window is kept in memory; a restart between two signals of one event is practically
   impossible. A failed send is logged and ignored.
 
+### Observers
+
+- Optional `OBSERVER_USER_IDS` in `.env`: comma-separated numeric Telegram user ids, spaces around items
+  allowed (unset or empty means none). An invalid item stops startup with a message that names the
+  variable and the rule, never the value.
+- For an observer the bot does nothing: no welcome on join or rejoin, no member row, no reminder, no
+  goodbye or deletions on leave, and no entry in `/pending`. The check is by user id in the join, leave,
+  reminder sweep and `/pending` code, so no migration is needed.
+- A member row that exists from before the user became an observer is left untouched: leaving posts
+  nothing and changes nothing, the sweep sends it no reminder, and `/pending` omits it. The Done button
+  still answers its owner as before.
+
 ### Another group or channel
 
 - A `my_chat_member` update saying the bot was added (new status `member` or `administrator`) to

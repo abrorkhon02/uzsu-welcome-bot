@@ -95,6 +95,8 @@ export interface HarnessOptions {
   pick?: Pick;
   /** Telegram user id of the old Wachter bot; default: unset. */
   wachterUserId?: number;
+  /** Telegram user ids the bot ignores completely; default: none. */
+  observerUserIds?: readonly number[];
 }
 
 /** A bot on the offline Telegram stub. */
@@ -127,6 +129,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     transport: tg.transformer,
     pick: options.pick ?? ((variants) => variants[0]!),
     ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
+    ...(options.observerUserIds === undefined ? {} : { observerUserIds: options.observerUserIds }),
   });
   // bot.handleUpdate rethrows middleware errors; the polling loop of
   // bot.start() hands them to the installed error handler instead. The

@@ -34,6 +34,8 @@ export interface AppOptions {
   pick?: Pick;
   /** Telegram user id of the old Wachter bot; leaving the group earns a farewell line. */
   wachterUserId?: number;
+  /** Telegram user ids the bot ignores completely (observers in the group). */
+  observerUserIds?: readonly number[];
 }
 
 export interface App {
@@ -92,12 +94,21 @@ export function createApp(options: AppOptions): App {
     reminderHours: options.reminderHours ?? 0,
     pick,
     ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
+    ...(options.observerUserIds === undefined ? {} : { observerUserIds: options.observerUserIds }),
   });
 
   bot.use(groupGuard(options.logger, options.groupChatId));
   bot.use(joinsComposer(welcome, options.logger, options.groupChatId));
   bot.use(doneComposer(welcome, pick));
-  bot.use(privateComposer({ store: options.store, logger: options.logger, groupChatId: options.groupChatId, pick }));
+  bot.use(
+    privateComposer({
+      store: options.store,
+      logger: options.logger,
+      groupChatId: options.groupChatId,
+      pick,
+      isObserver: (userId) => welcome.isObserver(userId),
+    }),
+  );
   // Any other button press, for example one on a very old message.
   bot.on('callback_query', async (ctx) => {
     await ctx.answerCallbackQuery({ text: toast.stale });

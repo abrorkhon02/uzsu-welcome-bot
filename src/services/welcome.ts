@@ -31,6 +31,8 @@ export interface WelcomeOptions {
   pick: Pick;
   /** Telegram user id of the old Wachter bot; its departure gets a farewell line. Unset: none. */
   wachterUserId?: number;
+  /** Telegram user ids the bot ignores completely: no welcome, row, reminder, goodbye or /pending entry. */
+  observerUserIds?: readonly number[];
 }
 
 export type PressResult = 'done' | 'already_done' | 'not_new_member' | 'stale';
@@ -55,7 +57,16 @@ export class WelcomeService {
   private readonly lock = new KeyedLock();
   private lastFarewellAt: number | null = null;
 
-  constructor(private readonly options: WelcomeOptions) {}
+  private readonly observers: ReadonlySet<number>;
+
+  constructor(private readonly options: WelcomeOptions) {
+    this.observers = new Set(options.observerUserIds ?? []);
+  }
+
+  /** Observers are people added to the group who are not members doing onboarding. */
+  isObserver(userId: number): boolean {
+    return this.observers.has(userId);
+  }
 
   private get store(): Store {
     return this.options.store;
@@ -67,7 +78,7 @@ export class WelcomeService {
 
   /** A person entered the group. Called by every join signal; repeats for the same join do nothing. */
   join(user: User): Promise<void> {
-    if (user.is_bot) return Promise.resolve();
+    if (user.is_bot || this.isObserver(user.id)) return Promise.resolve();
     return this.lock.run(String(user.id), async () => {
       const { groupChatId, clock, logger } = this.options;
       const existing = await this.store.findMember(user.id);
@@ -108,6 +119,7 @@ export class WelcomeService {
    */
   leave(user: User, voluntary: boolean): Promise<void> {
     if (user.is_bot) return this.farewellToWachter(user);
+    if (this.isObserver(user.id)) return Promise.resolve();
     return this.lock.run(String(user.id), async () => {
       const member = await this.store.findMember(user.id);
       if (!member || member.leftAt !== null) return;
@@ -199,6 +211,7 @@ export class WelcomeService {
     const { clock, logger } = this.options;
 
     for (const due of await this.store.dueReminders(clock())) {
+      if (this.isObserver(due.userId)) continue;
       await this.lock.run(String(due.userId), async () => {
         if (!(await this.store.claimReminder(due.userId, clock()))) return;
         try {

@@ -24,6 +24,28 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...GOOD_ENV, WACHTER_USER_ID: '@wachter_bot' })).toThrow(/WACHTER_USER_ID/);
   });
 
+  it('reads OBSERVER_USER_IDS as a list of numbers, allowing spaces, and treats it as none when unset or empty', () => {
+    expect(parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: '111,222' }).OBSERVER_USER_IDS).toEqual([111, 222]);
+    expect(parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: ' 111 ,  222,333 ' }).OBSERVER_USER_IDS).toEqual([111, 222, 333]);
+    expect(parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: '5123456789' }).OBSERVER_USER_IDS).toEqual([5123456789]);
+    expect(parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: '' }).OBSERVER_USER_IDS).toBeUndefined();
+    expect(parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: '   ' }).OBSERVER_USER_IDS).toBeUndefined();
+    expect(parseEnv(GOOD_ENV).OBSERVER_USER_IDS).toBeUndefined();
+  });
+
+  it.each(['abc', '111,@bob', '111,,222', '111,', '-5', '1234567890123456', '12.5'])(
+    'rejects OBSERVER_USER_IDS %s naming the rule and not the value',
+    (value) => {
+      expect(() => parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: value })).toThrow(ConfigError);
+      expect(() => parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: value })).toThrow(/OBSERVER_USER_IDS: must be comma-separated numeric Telegram user ids/);
+      try {
+        parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: value });
+      } catch (error) {
+        expect((error as Error).message).not.toContain(value);
+      }
+    },
+  );
+
   it('treats variables left empty, as in .env.example, as not set', () => {
     const env = parseEnv({ ...GOOD_ENV, REMINDER_HOURS: '', LOG_LEVEL: '' });
     expect(env.REMINDER_HOURS).toBe(0);
