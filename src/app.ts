@@ -1,7 +1,7 @@
 import { Bot, type BotConfig, type Transformer } from 'grammy';
 import type { UserFromGetMe } from 'grammy/types';
 import { systemClock, type Clock } from './clock';
-import { toast } from './copy';
+import { toast, type WelcomeLinks } from './copy';
 import { logError, type Logger } from './logger';
 import { doneComposer } from './bot/done';
 import type { BotContext } from './bot/context';
@@ -34,6 +34,8 @@ export interface AppOptions {
   pick?: Pick;
   /** Telegram user id of the old Wachter bot; leaving the group earns a farewell line. */
   wachterUserId?: number;
+  /** Links the welcome text points to. */
+  links: WelcomeLinks;
   /** Telegram user ids the bot ignores completely (observers in the group). */
   observerUserIds?: readonly number[];
 }
@@ -93,6 +95,7 @@ export function createApp(options: AppOptions): App {
     groupChatId: options.groupChatId,
     reminderHours: options.reminderHours ?? 0,
     pick,
+    links: options.links,
     ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
     ...(options.observerUserIds === undefined ? {} : { observerUserIds: options.observerUserIds }),
   });

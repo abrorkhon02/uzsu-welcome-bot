@@ -29,6 +29,8 @@ export interface WelcomeOptions {
   reminderHours: number;
   /** Chooses among text variants. */
   pick: Pick;
+  /** Links the welcome text points to. */
+  links: copy.WelcomeLinks;
   /** Telegram user id of the old Wachter bot; its departure gets a farewell line. Unset: none. */
   wachterUserId?: number;
   /** Telegram user ids the bot ignores completely: no welcome, row, reminder, goodbye or /pending entry. */
@@ -99,7 +101,7 @@ export class WelcomeService {
         await this.deleteMessage(existing.welcomeMessageId);
         await this.deleteMessage(existing.reminderMessageId);
       }
-      const sent = await this.api.sendMessage(groupChatId, copy.welcome(copy.mention(person), this.options.pick), {
+      const sent = await this.api.sendMessage(groupChatId, copy.welcome(copy.mention(person), this.options.pick, this.options.links), {
         reply_markup: doneKeyboard(user.id),
       });
       const { reminderHours } = this.options;

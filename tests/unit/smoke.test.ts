@@ -16,6 +16,12 @@ const ENV = {
   BOT_TOKEN: '123456:TEST-TOKEN-NOT-A-REAL-TELEGRAM-TOKEN',
   DATABASE_URL: 'postgresql://welcome:s3cretpw@127.0.0.1:5432/uzsu_welcome?schema=public',
   GROUP_CHAT_ID: '-1001234567890',
+  LINK_FORM: 'https://forms.example/form',
+  LINK_NOTION: 'https://notion.example/page',
+  LINK_INFOCOM_TEAM: 'https://t.example/+infocom-team',
+  LINK_OPERATIONS_TEAM: 'https://t.example/+operations',
+  LINK_INFOCOM_CONTENT: 'https://t.example/+infocom-content',
+  LINK_IT_TEAM: 'https://t.example/+it-team',
 };
 
 const finished = { finishedAt: new Date(), rolledBackAt: null };
@@ -80,7 +86,7 @@ describe('runSmoke', () => {
   it('names the missing variables and skips the checks that need them', async () => {
     const results = await runSmoke(deps({ env: { BOT_TOKEN: ENV.BOT_TOKEN } }));
 
-    expect(results[0]).toEqual({ name: 'environment', ok: false, detail: 'missing: DATABASE_URL, GROUP_CHAT_ID' });
+    expect(results[0]).toEqual({ name: 'environment', ok: false, detail: 'missing: DATABASE_URL, GROUP_CHAT_ID, LINK_FORM, LINK_NOTION, LINK_INFOCOM_TEAM, LINK_OPERATIONS_TEAM, LINK_INFOCOM_CONTENT, LINK_IT_TEAM' });
     expect(results.slice(1).every((r) => !r.ok && r.detail.startsWith('skipped'))).toBe(true);
   });
 
@@ -158,7 +164,7 @@ describe('runSmoke', () => {
 
 describe('helpers', () => {
   it('missingVariables treats blank values as missing', () => {
-    expect(missingVariables({ BOT_TOKEN: ' ', DATABASE_URL: 'x', GROUP_CHAT_ID: '-100123' })).toEqual(['BOT_TOKEN']);
+    expect(missingVariables({ ...ENV, BOT_TOKEN: ' ' })).toEqual(['BOT_TOKEN']);
   });
 
   it('redact removes the secrets and token-shaped text', () => {

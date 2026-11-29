@@ -81,6 +81,13 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
   is ignored. The window is kept in memory; a restart between two signals of one event is practically
   impossible. A failed send is logged and ignored.
 
+### Welcome links
+
+- Required in `.env`: `LINK_FORM`, `LINK_NOTION`, `LINK_INFOCOM_TEAM`, `LINK_OPERATIONS_TEAM`,
+  `LINK_INFOCOM_CONTENT`, `LINK_IT_TEAM`. Each must be an `https://` URL without spaces, quotes or angle
+  brackets; anything else stops startup with a message that names the variable and the rule, never the
+  value. The welcome text in Texts takes them as its link targets.
+
 ### Observers
 
 - Optional `OBSERVER_USER_IDS` in `.env`: comma-separated numeric Telegram user ids, spaces around items
@@ -120,7 +127,7 @@ Not in scope: editing texts from inside Telegram, `#whois` hashtags, minimum int
 Where a message has several variants, the bot picks one at random each time. The choice is injectable
 (`pick` in the app options), so tests are deterministic. Tests default to variant 1 of every family.
 
-Welcome, HTML. `{opening}` and `{closing}` are picked independently from the lists below; `{mention}` is the newcomer's mention:
+Welcome, HTML. `{opening}` and `{closing}` are picked independently from the lists below; `{mention}` is the newcomer's mention. The six `{LINK_...}` placeholders are the values of the environment variables of the same name (see Welcome links); the links never appear in the source:
 
 ```
 {opening}
@@ -129,15 +136,15 @@ Welcome, HTML. `{opening}` and `{closing}` are picked independently from the lis
 
 Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
-1️⃣ <b>Anketa</b>: jamoamiz ro'yxati uchun <a href="https://forms.gle/EXAMPLE">Google-formani</a> to'ldiring
+1️⃣ <b>Anketa</b>: jamoamiz ro'yxati uchun <a href="{LINK_FORM}">Google-formani</a> to'ldiring
 
-2️⃣ <a href="https://www.notion.so/EXAMPLE">Notion</a>ni <b>saqlab qo'ying</b>: tashkiliy ma'lumotlar uchun
+2️⃣ <a href="{LINK_NOTION}">Notion</a>ni <b>saqlab qo'ying</b>: tashkiliy ma'lumotlar uchun
 
 3️⃣ <b>O'z jamoangiz chatiga qo'shiling:</b>
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
-• <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → tadbirlarni tashkil etish jamoasi
-• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media-kontent guruhi
-• <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT jamoasi
+• <a href="{LINK_INFOCOM_TEAM}">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
+• <a href="{LINK_OPERATIONS_TEAM}">Operations Team</a> → tadbirlarni tashkil etish jamoasi
+• <a href="{LINK_INFOCOM_CONTENT}">InfoCom Content</a> → media-kontent guruhi
+• <a href="{LINK_IT_TEAM}">Germany IT Team</a> → UzSU IT jamoasi
 
 4️⃣ <b>UzSU'ni ijtimoiy tarmoqlarda kuzatib boring:</b>
 <a href="https://www.linkedin.com/company/uzbekistan%E2%80%99s-students-union-in-germany/">LinkedIn</a> | <a href="https://www.instagram.com/uzsu.germany">Instagram</a> | <a href="https://t.me/uzbek_su">Telegram Channel</a> | <a href="http://linktr.ee/uzsugermany">Linktree</a>
@@ -148,15 +155,15 @@ Savollar? 👉 @asiimovA
 
 Please complete 4 short steps within your first 24 hours:
 
-1️⃣ <b>Form</b>: complete the <a href="https://forms.gle/EXAMPLE">Google Form</a> for our internal list
+1️⃣ <b>Form</b>: complete the <a href="{LINK_FORM}">Google Form</a> for our internal list
 
-2️⃣ <b>Bookmark our</b> <a href="https://www.notion.so/EXAMPLE">Notion</a>: for organizational details
+2️⃣ <b>Bookmark our</b> <a href="{LINK_NOTION}">Notion</a>: for organizational details
 
 3️⃣ <b>Join your team chat:</b>
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → social media management and Content Creation
-• <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → event organization team
-• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media content group
-• <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT Team
+• <a href="{LINK_INFOCOM_TEAM}">InfoCom Team</a> → social media management and Content Creation
+• <a href="{LINK_OPERATIONS_TEAM}">Operations Team</a> → event organization team
+• <a href="{LINK_INFOCOM_CONTENT}">InfoCom Content</a> → media content group
+• <a href="{LINK_IT_TEAM}">Germany IT Team</a> → UzSU IT Team
 
 4️⃣ <b>Follow UzSU on social media:</b>
 <a href="https://www.linkedin.com/company/uzbekistan%E2%80%99s-students-union-in-germany/">LinkedIn</a> | <a href="https://www.instagram.com/uzsu.germany">Instagram</a> | <a href="https://t.me/uzbek_su">Telegram Channel</a> | <a href="http://linktr.ee/uzsugermany">Linktree</a>

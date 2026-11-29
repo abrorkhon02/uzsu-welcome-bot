@@ -54,7 +54,17 @@ export interface SmokeDeps {
 
 const REDACTED = '[redacted]';
 const MAX_DETAIL = 200;
-const REQUIRED_VARIABLES = ['BOT_TOKEN', 'DATABASE_URL', 'GROUP_CHAT_ID'] as const;
+const REQUIRED_VARIABLES = [
+  'BOT_TOKEN',
+  'DATABASE_URL',
+  'GROUP_CHAT_ID',
+  'LINK_FORM',
+  'LINK_NOTION',
+  'LINK_INFOCOM_TEAM',
+  'LINK_OPERATIONS_TEAM',
+  'LINK_INFOCOM_CONTENT',
+  'LINK_IT_TEAM',
+] as const;
 /** The variables whose values are secrets and never printed. */
 const SECRET_VARIABLES = ['BOT_TOKEN', 'DATABASE_URL'] as const;
 

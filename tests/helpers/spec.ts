@@ -33,11 +33,30 @@ function variant(label: string, n: number): string {
   return text;
 }
 
+/** Placeholder link targets the test bot is configured with; the spec template names them as {LINK_...}. */
+export const TEST_LINKS = {
+  form: 'https://forms.example/form',
+  notion: 'https://notion.example/page',
+  infocomTeam: 'https://t.example/+infocom-team',
+  operationsTeam: 'https://t.example/+operations',
+  infocomContent: 'https://t.example/+infocom-content',
+  itTeam: 'https://t.example/+it-team',
+} as const;
+
+const fillLinks = (template: string): string =>
+  template
+    .replaceAll('{LINK_FORM}', TEST_LINKS.form)
+    .replaceAll('{LINK_NOTION}', TEST_LINKS.notion)
+    .replaceAll('{LINK_INFOCOM_TEAM}', TEST_LINKS.infocomTeam)
+    .replaceAll('{LINK_OPERATIONS_TEAM}', TEST_LINKS.operationsTeam)
+    .replaceAll('{LINK_INFOCOM_CONTENT}', TEST_LINKS.infocomContent)
+    .replaceAll('{LINK_IT_TEAM}', TEST_LINKS.itTeam);
+
 const fill = (template: string, mention: string): string => template.replaceAll('{mention}', mention);
 
 export const specWelcome = (mention: string, opening = 1, closing = 1): string =>
   fill(
-    specWelcomeTemplate()
+    fillLinks(specWelcomeTemplate())
       .replace('{opening}', variant('Welcome opening lines:', opening))
       .replace('{closing}', variant('Welcome closing lines:', closing)),
     mention,

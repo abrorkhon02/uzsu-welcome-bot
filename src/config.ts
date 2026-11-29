@@ -8,6 +8,11 @@ const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'
 /** Longest reminder delay accepted: 30 days. */
 export const MAX_REMINDER_HOURS = 720;
 
+/** An https:// URL that is safe inside an HTML attribute value. */
+const httpsUrl = z
+  .string({ error: 'is required' })
+  .regex(/^https:\/\/[^\s"<>]+$/, 'must be an https:// URL without spaces, quotes or angle brackets');
+
 export const envSchema = z.object({
   BOT_TOKEN: z
     .string({ error: 'is required' })
@@ -45,6 +50,12 @@ export const envSchema = z.object({
       return items.map(Number);
     })
     .optional(),
+  LINK_FORM: httpsUrl,
+  LINK_NOTION: httpsUrl,
+  LINK_INFOCOM_TEAM: httpsUrl,
+  LINK_OPERATIONS_TEAM: httpsUrl,
+  LINK_INFOCOM_CONTENT: httpsUrl,
+  LINK_IT_TEAM: httpsUrl,
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
 });
 

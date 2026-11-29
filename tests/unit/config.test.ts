@@ -5,7 +5,15 @@ const GOOD_ENV = {
   BOT_TOKEN: '123456:TEST-TOKEN-NOT-A-REAL-TELEGRAM-TOKEN',
   DATABASE_URL: 'postgresql://welcome:secret@127.0.0.1:5432/uzsu_welcome?schema=public',
   GROUP_CHAT_ID: '-1001234567890',
+  LINK_FORM: 'https://forms.example/form',
+  LINK_NOTION: 'https://notion.example/page',
+  LINK_INFOCOM_TEAM: 'https://t.example/+infocom-team',
+  LINK_OPERATIONS_TEAM: 'https://t.example/+operations',
+  LINK_INFOCOM_CONTENT: 'https://t.example/+infocom-content',
+  LINK_IT_TEAM: 'https://t.example/+it-team',
 };
+
+const LINK_VARIABLES = ['LINK_FORM', 'LINK_NOTION', 'LINK_INFOCOM_TEAM', 'LINK_OPERATIONS_TEAM', 'LINK_INFOCOM_CONTENT', 'LINK_IT_TEAM'] as const;
 
 describe('parseEnv', () => {
   it('reads the required variables and applies the defaults for the optional ones', () => {
@@ -13,6 +21,7 @@ describe('parseEnv', () => {
       BOT_TOKEN: GOOD_ENV.BOT_TOKEN,
       DATABASE_URL: GOOD_ENV.DATABASE_URL,
       GROUP_CHAT_ID: -1001234567890,
+      ...Object.fromEntries(LINK_VARIABLES.map((name) => [name, GOOD_ENV[name]])),
       REMINDER_HOURS: 0,
       LOG_LEVEL: 'info',
     });
@@ -42,6 +51,26 @@ describe('parseEnv', () => {
         parseEnv({ ...GOOD_ENV, OBSERVER_USER_IDS: value });
       } catch (error) {
         expect((error as Error).message).not.toContain(value);
+      }
+    },
+  );
+
+  it.each(LINK_VARIABLES)('requires %s', (name) => {
+    const { [name]: _omitted, ...rest } = GOOD_ENV;
+    expect(() => parseEnv(rest)).toThrow(new RegExp(`${name}: is required`));
+    expect(() => parseEnv({ ...GOOD_ENV, [name]: '' })).toThrow(new RegExp(`${name}: is required`));
+  });
+
+  it.each(['http://forms.example/x', 'forms.example/x', 'javascript:alert(1)', 'https://a.example/"x', 'https://a.example/<x>', 'https://a.example/ x', 'tg://resolve?domain=x'])(
+    'rejects the link %s naming the rule and not the value',
+    (value) => {
+      for (const name of LINK_VARIABLES) {
+        expect(() => parseEnv({ ...GOOD_ENV, [name]: value })).toThrow(new RegExp(`${name}: must be an https:// URL`));
+        try {
+          parseEnv({ ...GOOD_ENV, [name]: value });
+        } catch (error) {
+          expect((error as Error).message).not.toContain(value);
+        }
       }
     },
   );

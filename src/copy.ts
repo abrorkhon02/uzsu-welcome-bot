@@ -22,6 +22,16 @@ export function mention(person: Mentioned): string {
   return `<a href="tg://user?id=${person.userId}">${escapeHtml(person.firstName)}</a>`;
 }
 
+/** The links the welcome points to. They come from the environment, never from the source. */
+export interface WelcomeLinks {
+  form: string;
+  notion: string;
+  infocomTeam: string;
+  operationsTeam: string;
+  infocomContent: string;
+  itTeam: string;
+}
+
 /** Opening lines of the welcome; `mention` is already HTML. */
 export const welcomeOpenings: ReadonlyArray<(mention: string) => string> = [
   (mention) => `🕶 ${mention}, you made it past the rope. Welcome to UzSU Germany 🇺🇿🤝🇩🇪`,
@@ -39,21 +49,30 @@ export const welcomeClosings: readonly string[] = [
 ];
 
 /** The welcome message; opening and closing are picked independently. */
-export const welcome = (mention: string, pick: Pick): string => `${pick(welcomeOpenings)(mention)}
+export const welcome = (mention: string, pick: Pick, links: WelcomeLinks): string => {
+  const href = {
+    form: escapeHtml(links.form),
+    notion: escapeHtml(links.notion),
+    infocomTeam: escapeHtml(links.infocomTeam),
+    operationsTeam: escapeHtml(links.operationsTeam),
+    infocomContent: escapeHtml(links.infocomContent),
+    itTeam: escapeHtml(links.itTeam),
+  };
+  return `${pick(welcomeOpenings)(mention)}
 
 🇺🇿
 
 Dastlabki 24 soat ichida 4 ta qisqa qadamni bajaring:
 
-1️⃣ <b>Anketa</b>: jamoamiz ro'yxati uchun <a href="https://forms.gle/EXAMPLE">Google-formani</a> to'ldiring
+1️⃣ <b>Anketa</b>: jamoamiz ro'yxati uchun <a href="${href.form}">Google-formani</a> to'ldiring
 
-2️⃣ <a href="https://www.notion.so/EXAMPLE">Notion</a>ni <b>saqlab qo'ying</b>: tashkiliy ma'lumotlar uchun
+2️⃣ <a href="${href.notion}">Notion</a>ni <b>saqlab qo'ying</b>: tashkiliy ma'lumotlar uchun
 
 3️⃣ <b>O'z jamoangiz chatiga qo'shiling:</b>
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
-• <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → tadbirlarni tashkil etish jamoasi
-• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media-kontent guruhi
-• <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT jamoasi
+• <a href="${href.infocomTeam}">InfoCom Team</a> → ijtimoiy tarmoqlar boshqaruvi va Content Creation
+• <a href="${href.operationsTeam}">Operations Team</a> → tadbirlarni tashkil etish jamoasi
+• <a href="${href.infocomContent}">InfoCom Content</a> → media-kontent guruhi
+• <a href="${href.itTeam}">Germany IT Team</a> → UzSU IT jamoasi
 
 4️⃣ <b>UzSU'ni ijtimoiy tarmoqlarda kuzatib boring:</b>
 <a href="https://www.linkedin.com/company/uzbekistan%E2%80%99s-students-union-in-germany/">LinkedIn</a> | <a href="https://www.instagram.com/uzsu.germany">Instagram</a> | <a href="https://t.me/uzbek_su">Telegram Channel</a> | <a href="http://linktr.ee/uzsugermany">Linktree</a>
@@ -64,15 +83,15 @@ Savollar? 👉 @asiimovA
 
 Please complete 4 short steps within your first 24 hours:
 
-1️⃣ <b>Form</b>: complete the <a href="https://forms.gle/EXAMPLE">Google Form</a> for our internal list
+1️⃣ <b>Form</b>: complete the <a href="${href.form}">Google Form</a> for our internal list
 
-2️⃣ <b>Bookmark our</b> <a href="https://www.notion.so/EXAMPLE">Notion</a>: for organizational details
+2️⃣ <b>Bookmark our</b> <a href="${href.notion}">Notion</a>: for organizational details
 
 3️⃣ <b>Join your team chat:</b>
-• <a href="https://t.me/+EXAMPLE_INFOCOM_TEAM">InfoCom Team</a> → social media management and Content Creation
-• <a href="https://t.me/+EXAMPLE_OPERATIONS">Operations Team</a> → event organization team
-• <a href="https://t.me/+EXAMPLE_INFOCOM_CONTENT">InfoCom Content</a> → media content group
-• <a href="https://t.me/+EXAMPLE_IT_TEAM">Germany IT Team</a> → UzSU IT Team
+• <a href="${href.infocomTeam}">InfoCom Team</a> → social media management and Content Creation
+• <a href="${href.operationsTeam}">Operations Team</a> → event organization team
+• <a href="${href.infocomContent}">InfoCom Content</a> → media content group
+• <a href="${href.itTeam}">Germany IT Team</a> → UzSU IT Team
 
 4️⃣ <b>Follow UzSU on social media:</b>
 <a href="https://www.linkedin.com/company/uzbekistan%E2%80%99s-students-union-in-germany/">LinkedIn</a> | <a href="https://www.instagram.com/uzsu.germany">Instagram</a> | <a href="https://t.me/uzbek_su">Telegram Channel</a> | <a href="http://linktr.ee/uzsugermany">Linktree</a>
@@ -80,6 +99,7 @@ Please complete 4 short steps within your first 24 hours:
 Questions? 👉 @asiimovA
 
 ${pick(welcomeClosings)}`;
+};
 
 type Variant = (mention: string) => string;
 

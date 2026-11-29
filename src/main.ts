@@ -21,6 +21,14 @@ async function main(): Promise<void> {
     logger,
     groupChatId: env.GROUP_CHAT_ID,
     reminderHours: env.REMINDER_HOURS,
+    links: {
+      form: env.LINK_FORM,
+      notion: env.LINK_NOTION,
+      infocomTeam: env.LINK_INFOCOM_TEAM,
+      operationsTeam: env.LINK_OPERATIONS_TEAM,
+      infocomContent: env.LINK_INFOCOM_CONTENT,
+      itTeam: env.LINK_IT_TEAM,
+    },
     ...(env.WACHTER_USER_ID === undefined ? {} : { wachterUserId: env.WACHTER_USER_ID }),
     ...(env.OBSERVER_USER_IDS === undefined ? {} : { observerUserIds: env.OBSERVER_USER_IDS }),
   });

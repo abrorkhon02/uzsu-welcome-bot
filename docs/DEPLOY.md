@@ -56,6 +56,7 @@ Set in `.env`:
 - `BOT_TOKEN`: the token from BotFather (section 5).
 - `DATABASE_URL`: `postgresql://welcomebot:<generated password>@127.0.0.1:5432/uzsu_welcome?schema=public`
 - `GROUP_CHAT_ID`: the chat id of the member group (section 5).
+- `LINK_FORM`, `LINK_NOTION`, `LINK_INFOCOM_TEAM`, `LINK_OPERATIONS_TEAM`, `LINK_INFOCOM_CONTENT`, `LINK_IT_TEAM`: required `https://` URLs the welcome text points to (see `.env.example`). Real values live only in the server's `.env`.
 - `REMINDER_HOURS`: optional, default `0` (no reminder, as with Wachter).
 - `WACHTER_USER_ID`: optional, numeric Telegram user id of the old Wachter bot (`615864162`, @wachter_bot). When that account leaves or is removed from the member group, the bot posts one farewell line. Unset or empty: no farewell.
 - `LOG_LEVEL`: `info`.
@@ -159,7 +160,7 @@ The check is read-only (`getMe` and `getChatMember` on the bot itself are its on
 
 | Check | Passes when |
 |---|---|
-| `environment` | `BOT_TOKEN`, `DATABASE_URL` and `GROUP_CHAT_ID` are set and well-formed; a failure names the variables, never values |
+| `environment` | `BOT_TOKEN`, `DATABASE_URL`, `GROUP_CHAT_ID` and the six `LINK_*` variables are set and well-formed; a failure names the variables, never values |
 | `telegram getMe` | Telegram accepts the token |
 | `group administrator` | the bot is an administrator (or the owner) of `GROUP_CHAT_ID` with the right to delete messages |
 | `database reachable` | `SELECT 1` answers |

@@ -33,6 +33,12 @@ Environment variables (`.env`, template in `.env.example`):
 | `BOT_TOKEN` | yes | Token from BotFather |
 | `DATABASE_URL` | yes | `postgresql://` URL of the bot's own database |
 | `GROUP_CHAT_ID` | yes | Chat id of the member group, a negative number such as `-1001234567890` |
+| `LINK_FORM` | yes | `https://` URL of the Google Form named in the welcome |
+| `LINK_NOTION` | yes | `https://` URL of the Notion page named in the welcome |
+| `LINK_INFOCOM_TEAM` | yes | `https://` invite link of the InfoCom Team chat |
+| `LINK_OPERATIONS_TEAM` | yes | `https://` invite link of the Operations Team chat |
+| `LINK_INFOCOM_CONTENT` | yes | `https://` invite link of the InfoCom Content chat |
+| `LINK_IT_TEAM` | yes | `https://` invite link of the Germany IT Team chat |
 | `REMINDER_HOURS` | no | Hours until the reminder, `0` to `720`. Default `0` (off) |
 | `LOG_LEVEL` | no | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`. Default `info` |
 

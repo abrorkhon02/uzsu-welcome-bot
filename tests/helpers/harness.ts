@@ -10,6 +10,7 @@ import { PrismaStore } from '../../src/store/prismaStore';
 import type { Store } from '../../src/store/types';
 import type { Pick } from '../../src/text';
 import { MemoryStore } from './memoryStore';
+import { TEST_LINKS } from './spec';
 import {
   BOT_INFO,
   TelegramStub,
@@ -128,6 +129,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     },
     transport: tg.transformer,
     pick: options.pick ?? ((variants) => variants[0]!),
+    links: TEST_LINKS,
     ...(options.wachterUserId === undefined ? {} : { wachterUserId: options.wachterUserId }),
     ...(options.observerUserIds === undefined ? {} : { observerUserIds: options.observerUserIds }),
   });
