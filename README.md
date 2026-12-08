@@ -66,6 +66,20 @@ Tests never reach Telegram: an in-memory stand-in for the Bot API answers every 
 
 `npm run smoke` (after a build, with `.env` in place) is a read-only check of the setup: environment, `getMe`, the bot's administrator rights in `GROUP_CHAT_ID`, database connection and applied migrations. It sends, edits and writes nothing.
 
+## Run in Docker
+
+The image holds the compiled bot and the Prisma CLI, and runs `node dist/main.js` as the non-root `node` user. It needs no `.env` file inside; configuration comes from an env file passed at runtime (keys as in `.env.example`). It exposes no port: the bot uses Telegram long polling and only makes outbound connections.
+
+```sh
+docker build -t uzsu-welcome-bot:$(git rev-parse --short HEAD) .
+docker run --rm --env-file /path/to/welcome-bot.env uzsu-welcome-bot:<tag> npx prisma migrate deploy
+docker run -d --name welcome-bot --env-file /path/to/welcome-bot.env uzsu-welcome-bot:<tag>
+```
+
+The bot reads no config files at runtime; everything comes from the env file. `assets/` (avatar and logo for BotFather) is not part of the image.
+
+Run exactly one container per bot token. In Compose, the migration is the one-off `docker compose run --rm <service> npx prisma migrate deploy`; it is never part of the start command.
+
 ## Layout
 
 | Path | Content |
